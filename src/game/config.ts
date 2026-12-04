@@ -13,4 +13,5 @@ export const CONFIG = {
     spiritBlockSeconds: 1800,       // base drain: 1 Spirit per 30 minutes
     spiritFlatBlocks: 4,            // first 2 hours drain at the base rate
     spiritRampPerBlock: 0.5,        // after that, +0.5 Spirit per extra block
+    secondaryMasteryFactor: 0.5,    // extra root elements start at this share of mastery
 } as const;

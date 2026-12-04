@@ -4,6 +4,7 @@ import { simulate, type SimulationResult } from "../game/simulate";
 import { createInitialState } from "../game/state";
 import type { GameState } from "../game/types";
 import { breakthrough } from "../game/breakthrough";
+import { rollCharacter } from "../game/character";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -21,8 +22,10 @@ export function useGame() {
             const saved = await loadGame();
             if (cancelled) return;
             const now = Date.now();
-            const result = simulate(saved ?? createInitialState(now), now);
-            stateRef.current = result.state;
+            const result = simulate(
+                saved ?? createInitialState(now, rollCharacter(Math.random)),
+                now,
+            ); stateRef.current = result.state;
             setState(result.state);
             if (saved && result.elapsedMs >= MIN_OFFLINE_SUMMARY_MS) {
                 setOfflineSummary(result);
@@ -65,7 +68,7 @@ export function useGame() {
 
     const resetGame = useCallback(async () => {
         await deleteSave();
-        const fresh = createInitialState(Date.now());
+        const fresh = createInitialState(Date.now(), rollCharacter(Math.random));
         stateRef.current = fresh;
         setState(fresh);
         setOfflineSummary(null);
@@ -83,5 +86,14 @@ export function useGame() {
         void saveGame(next);
     }, []);
 
-    return { state, offlineSummary, dismissOfflineSummary, resetGame, breakthroughNow };
+    const awaken = useCallback(() => {
+        const current = stateRef.current;
+        if (!current) return;
+        const next = { ...current, meta: { ...current.meta, awakened: true } };
+        stateRef.current = next;
+        setState(next);
+        void saveGame(next);
+    }, []);
+
+    return { state, offlineSummary, dismissOfflineSummary, resetGame, breakthroughNow, awaken };
 }

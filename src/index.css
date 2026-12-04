@@ -42,3 +42,15 @@ body {
   margin-top: 1rem;
   padding-top: 0.5rem;
 }
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1rem 1rem 0;
+}
+
+.tabs button[aria-pressed="true"] {
+  background: #3a3f5c;
+}

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { createInitialState } from "./state";
 import { excessQi, isBreakthroughReady, simulate } from "./simulate";
+import { TEST_CHARACTER } from "./testing";
 
 const sec = (s: number) => s * 1000;
-const start = () => createInitialState(0);
-
+const start = () => createInitialState(0, TEST_CHARACTER);
 describe("simulate", () => {
     it("accumulates Qi within a stage", () => {
         const { state } = simulate(start(), sec(50));
@@ -35,7 +35,7 @@ describe("simulate", () => {
     });
 
     it("ignores a clock set backwards", () => {
-        const s = createInitialState(sec(1000));
+        const s = createInitialState(sec(1000), TEST_CHARACTER);
         const { state, qiGained } = simulate(s, sec(500));
         expect(qiGained).toBe(0);
         expect(state.player.qi).toBe(0);

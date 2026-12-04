@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { breakthrough, foundationPreview } from "./breakthrough";
 import { cultivationRate, simulate } from "./simulate";
 import { createInitialState } from "./state";
+import { TEST_CHARACTER } from "./testing";
 
 const sec = (s: number) => s * 1000;
-const start = () => createInitialState(0);
+const start = () => createInitialState(0, TEST_CHARACTER);
 
 describe("breakthrough", () => {
     it("is refused when not at the threshold", () => {

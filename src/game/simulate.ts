@@ -3,6 +3,7 @@ import { REALMS, stageCost } from "./definitions/realms";
 import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
 import type { GameState } from "./types";
+import { rootGrade } from "./definitions/innate";
 
 export interface SimulationResult {
   state: GameState;
@@ -11,11 +12,12 @@ export interface SimulationResult {
 }
 
 export function cultivationRate(state: GameState): number {
-  const { realmIndex, breakthroughs, spirit } = state.player;
+  const { realmIndex, breakthroughs, spirit, root } = state.player;
+  const rootRate = rootGrade(root.gradeId).cultivationMultiplier;
   const realmRate = CONFIG.realmRateMultiplier ** realmIndex;
   const foundationRate = foundationRateMultiplier(breakthroughs);
   const spiritRate = spiritRateMultiplier(spirit);
-  return CONFIG.qiBaseRate * realmRate * foundationRate * spiritRate;
+  return CONFIG.qiBaseRate * rootRate * realmRate * foundationRate * spiritRate;
 }
 
 export function simulate(state: GameState, now: number): SimulationResult {

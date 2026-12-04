@@ -1,9 +1,10 @@
 import { CONFIG } from "./config";
+import { rootGrade } from "./definitions/innate";
 import { REALMS, stageCost } from "./definitions/realms";
 import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
+import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
-import { rootGrade } from "./definitions/innate";
 
 export interface SimulationResult {
   state: GameState;
@@ -12,12 +13,13 @@ export interface SimulationResult {
 }
 
 export function cultivationRate(state: GameState): number {
-  const { realmIndex, breakthroughs, spirit, root } = state.player;
+  const { realmIndex, breakthroughs, spirit, root, techniques } = state.player;
   const rootRate = rootGrade(root.gradeId).cultivationMultiplier;
+  const techniqueRate = techniqueRateMultiplier(techniques);
   const realmRate = CONFIG.realmRateMultiplier ** realmIndex;
   const foundationRate = foundationRateMultiplier(breakthroughs);
   const spiritRate = spiritRateMultiplier(spirit);
-  return CONFIG.qiBaseRate * rootRate * realmRate * foundationRate * spiritRate;
+  return CONFIG.qiBaseRate * rootRate * techniqueRate * realmRate * foundationRate * spiritRate;
 }
 
 export function simulate(state: GameState, now: number): SimulationResult {
@@ -56,6 +58,8 @@ export function simulate(state: GameState, now: number): SimulationResult {
     temperingSec,
   );
 
+  const { techniques, elementalMastery } = advanceTechniques(state.player, elapsedSec);
+
   return {
     state: {
       player: {
@@ -65,6 +69,8 @@ export function simulate(state: GameState, now: number): SimulationResult {
         lifetimeQi,
         spirit,
         temperingSeconds: state.player.temperingSeconds + temperingSec,
+        techniques,
+        elementalMastery,
       },
       meta: { ...state.meta, lastSimulatedAt: now },
     },

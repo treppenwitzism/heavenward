@@ -5,6 +5,7 @@ import { createInitialState } from "../game/state";
 import type { GameState } from "../game/types";
 import { breakthrough } from "../game/breakthrough";
 import { rollCharacter } from "../game/character";
+import { equipTechnique, startLearning } from "../game/techniques";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -74,17 +75,30 @@ export function useGame() {
         setOfflineSummary(null);
     }, []);
 
-    const breakthroughNow = useCallback(() => {
-        const current = stateRef.current;
-        if (!current) return;
-        const now = Date.now();
-        const { state: caughtUp } = simulate(current, now);
-        const next = breakthrough(caughtUp, now);
-        if (!next) return;
-        stateRef.current = next;
-        setState(next);
-        void saveGame(next);
-    }, []);
+    const applyAction = useCallback(
+        (action: (state: GameState, now: number) => GameState | null) => {
+            const current = stateRef.current;
+            if (!current) return;
+            const now = Date.now();
+            const { state: caughtUp } = simulate(current, now);
+            const next = action(caughtUp, now);
+            if (!next) return;
+            stateRef.current = next;
+            setState(next);
+            void saveGame(next);
+        },
+        [],
+    );
+
+    const breakthroughNow = useCallback(() => applyAction(breakthrough), [applyAction]);
+    const learnTechnique = useCallback(
+        (id: string) => applyAction((s) => startLearning(s, id)),
+        [applyAction],
+    );
+    const equip = useCallback(
+        (id: string | null) => applyAction((s) => equipTechnique(s, id)),
+        [applyAction],
+    );
 
     const awaken = useCallback(() => {
         const current = stateRef.current;
@@ -95,5 +109,5 @@ export function useGame() {
         void saveGame(next);
     }, []);
 
-    return { state, offlineSummary, dismissOfflineSummary, resetGame, breakthroughNow, awaken };
+    return { state, offlineSummary, dismissOfflineSummary, resetGame, breakthroughNow, awaken, learnTechnique, equip };
 }

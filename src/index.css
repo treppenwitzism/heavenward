@@ -54,3 +54,7 @@ body {
 .tabs button[aria-pressed="true"] {
   background: #3a3f5c;
 }
+
+.blocked {
+  color: #c98a8a;
+}

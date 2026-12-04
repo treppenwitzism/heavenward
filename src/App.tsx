@@ -3,8 +3,9 @@ import { AwakeningScreen } from "./ui/AwakeningScreen";
 import { CharacterScreen } from "./ui/CharacterScreen";
 import { CultivationScreen } from "./ui/CultivationScreen";
 import { useGame } from "./ui/useGame";
+import { TechniquesScreen } from "./ui/TechniquesScreen";
 
-type Tab = "cultivation" | "character";
+type Tab = "cultivation" | "techniques" | "character";
 
 export default function App() {
   const {
@@ -14,6 +15,8 @@ export default function App() {
     resetGame,
     breakthroughNow,
     awaken,
+    learnTechnique,
+    equip,
   } = useGame();
   const [tab, setTab] = useState<Tab>("cultivation");
 
@@ -26,12 +29,15 @@ export default function App() {
         <button aria-pressed={tab === "cultivation"} onClick={() => setTab("cultivation")}>
           Cultivation
         </button>
+        <button aria-pressed={tab === "techniques"} onClick={() => setTab("techniques")}>
+          Techniques
+        </button>
         <button aria-pressed={tab === "character"} onClick={() => setTab("character")}>
           Character
         </button>
       </nav>
 
-      {tab === "cultivation" ? (
+      {tab === "cultivation" && (
         <CultivationScreen
           state={state}
           offlineSummary={offlineSummary}
@@ -39,9 +45,11 @@ export default function App() {
           onBreakthrough={breakthroughNow}
           onReset={resetGame}
         />
-      ) : (
-        <CharacterScreen state={state} />
       )}
+      {tab === "techniques" && (
+        <TechniquesScreen state={state} onLearn={learnTechnique} onEquip={equip} />
+      )}
+      {tab === "character" && <CharacterScreen state={state} />}
     </>
   );
 }

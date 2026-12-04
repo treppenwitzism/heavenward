@@ -9,9 +9,11 @@ export const CONFIG = {
     foundationRateScale: 0.25,  // breakthrough reward -> permanent rate bonus
     spiritMax: 100,
     spiritRegenPerSecond: 1 / 300,  // +1 per 5 minutes while not waiting
-    spiritDrainFloor: 10,           // drain never pushes Spirit below this
-    spiritBlockSeconds: 1800,       // base drain: 1 Spirit per 30 minutes
-    spiritFlatBlocks: 4,            // first 2 hours drain at the base rate
-    spiritRampPerBlock: 0.5,        // after that, +0.5 Spirit per extra block
+    spiritDrainFloor: 10,       // drain never pushes Spirit below this
+    spiritBlockSeconds: 1800,   // base drain: 1 Spirit per 30 minutes
+    spiritFlatBlocks: 4,        // first 2 hours drain at the base rate
+    spiritRampPerBlock: 0.5,    // after that, +0.5 Spirit per extra block
     secondaryMasteryFactor: 0.5,    // extra root elements start at this share of mastery
+    nonInnateLearnFactor: 0.5,  // learning speed for techniques outside your root's elements
+    masteryMax: 100,
 } as const;

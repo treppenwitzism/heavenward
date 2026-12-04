@@ -7,4 +7,10 @@ export const CONFIG = {
     foundationK: 2,             // bigger = tempering needs more excess Qi
     realmRateMultiplier: 3,     // base Qi/s multiplier per major realm
     foundationRateScale: 0.25,  // breakthrough reward -> permanent rate bonus
+    spiritMax: 100,
+    spiritRegenPerSecond: 1 / 300,  // +1 per 5 minutes while not waiting
+    spiritDrainFloor: 10,           // drain never pushes Spirit below this
+    spiritBlockSeconds: 1800,       // base drain: 1 Spirit per 30 minutes
+    spiritFlatBlocks: 4,            // first 2 hours drain at the base rate
+    spiritRampPerBlock: 0.5,        // after that, +0.5 Spirit per extra block
 } as const;

@@ -6,11 +6,13 @@ export interface BreakthroughRecord {
 }
 
 export interface PlayerState {
-  realmIndex: number;   
-  stageIndex: number;   
-  qi: number;           
-  lifetimeQi: number;   
-  breakthroughs: BreakthroughRecord[];  
+  realmIndex: number;
+  stageIndex: number;
+  qi: number;
+  lifetimeQi: number;
+  breakthroughs: BreakthroughRecord[];
+  spirit: number;       
+  temperingSeconds: number;
 }
 
 export interface MetaState {

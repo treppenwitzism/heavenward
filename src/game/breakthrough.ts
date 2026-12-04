@@ -30,6 +30,7 @@ export function breakthrough(state: GameState, now: number): GameState | null {
       realmIndex: realmIndex + 1,
       stageIndex: 0,
       qi: 0,
+      temperingSeconds: 0,
       breakthroughs: [
         ...state.player.breakthroughs,
         {

@@ -2,37 +2,28 @@ import { useState } from "react";
 import { AwakeningScreen } from "./ui/AwakeningScreen";
 import { CharacterScreen } from "./ui/CharacterScreen";
 import { CultivationScreen } from "./ui/CultivationScreen";
+import { ExternalTechniquesScreen } from "./ui/ExternalTechniquesScreen";
 import { InventoryScreen } from "./ui/InventoryScreen";
 import { TechniquesScreen } from "./ui/TechniquesScreen";
 import { useGame } from "./ui/useGame";
 
-type Tab = "cultivation" | "techniques" | "inventory" | "character";
+type Tab = "cultivation" | "techniques" | "arts" | "inventory" | "character";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "cultivation", label: "Cultivation" },
   { id: "techniques", label: "Techniques" },
+  { id: "arts", label: "Combat Arts" },
   { id: "inventory", label: "Inventory" },
   { id: "character", label: "Character" },
 ];
 
 export default function App() {
-  const {
-    state,
-    offlineSummary,
-    dismissOfflineSummary,
-    resetGame,
-    breakthroughNow,
-    awaken,
-    learnTechnique,
-    equip,
-    upgrade,
-    consume,
-    grantKit,
-  } = useGame();
+  const game = useGame();
+  const { state } = game;
   const [tab, setTab] = useState<Tab>("cultivation");
 
   if (!state) return <p className="loading">Loading…</p>;
-  if (!state.meta.awakened) return <AwakeningScreen state={state} onBegin={awaken} />;
+  if (!state.meta.awakened) return <AwakeningScreen state={state} onBegin={game.awaken} />;
 
   return (
     <>
@@ -47,24 +38,37 @@ export default function App() {
       {tab === "cultivation" && (
         <CultivationScreen
           state={state}
-          offlineSummary={offlineSummary}
-          onDismissSummary={dismissOfflineSummary}
-          onBreakthrough={breakthroughNow}
-          onReset={resetGame}
+          offlineSummary={game.offlineSummary}
+          onDismissSummary={game.dismissOfflineSummary}
+          onBreakthrough={game.breakthroughNow}
+          onReset={game.resetGame}
         />
       )}
       {tab === "techniques" && (
         <TechniquesScreen
           state={state}
-          onLearn={learnTechnique}
-          onEquip={equip}
-          onUpgrade={upgrade}
+          onLearn={game.learnTechnique}
+          onEquip={game.equip}
+          onUpgrade={game.upgrade}
+        />
+      )}
+      {tab === "arts" && (
+        <ExternalTechniquesScreen
+          state={state}
+          onLearn={game.learnArt}
+          onEquip={game.equipArt}
+          onUnequip={game.unequipArt}
         />
       )}
       {tab === "inventory" && (
-        <InventoryScreen state={state} onUse={consume} onDevGrant={grantKit} />
+        <InventoryScreen
+          state={state}
+          onUse={game.consume}
+          onEquip={game.equipGear}
+          onDevGrant={game.grantKit}
+        />
       )}
-      {tab === "character" && <CharacterScreen state={state} />}
+      {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}
     </>
   );
 }

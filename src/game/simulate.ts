@@ -5,6 +5,7 @@ import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
 import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
+import { advanceExternalTechniques } from "./externalTechniques";
 
 export interface SimulationResult {
   state: GameState;
@@ -59,6 +60,7 @@ export function simulate(state: GameState, now: number): SimulationResult {
   );
 
   const { techniques, elementalMastery } = advanceTechniques(state.player, elapsedSec);
+  const external = advanceExternalTechniques(state.player, elapsedSec);
 
   return {
     state: {
@@ -71,6 +73,7 @@ export function simulate(state: GameState, now: number): SimulationResult {
         temperingSeconds: state.player.temperingSeconds + temperingSec,
         techniques,
         elementalMastery,
+        external,
       },
       meta: { ...state.meta, lastSimulatedAt: now },
     },

@@ -2,8 +2,10 @@ import { CONFIG } from "./config";
 import { startingMastery } from "./character";
 import type { Character, GameState } from "./types";
 import { emptyTechniqueState } from "./techniques";
+import { emptyEquipment } from "./equipment";
+import { emptyExternalState } from "./externalTechniques";
 
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 export function createInitialState(now: number, character: Character): GameState {
     return {
@@ -20,6 +22,8 @@ export function createInitialState(now: number, character: Character): GameState
             elementalMastery: startingMastery(character.root),
             techniques: emptyTechniqueState(),
             inventory: {},
+            external: emptyExternalState(),
+            equipment: emptyEquipment(),
         },
         meta: { saveVersion: SAVE_VERSION, lastSimulatedAt: now, awakened: false },
     };

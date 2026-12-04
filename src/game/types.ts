@@ -5,6 +5,8 @@ import type {
     WeaponId,
 } from "./definitions/innate";
 
+import type { EquipSlot } from "./definitions/items";
+
 export interface SpiritualRoot {
     gradeId: RootGradeId;
     elements: ElementId[]; // elements[0] is the primary element
@@ -35,6 +37,13 @@ export interface TechniqueState {
     ranks: Record<string, number>;      // rank per technique; missing = rank 1
 }
 
+export interface ExternalTechniqueState {
+    learned: string[];
+    equipped: string[];             
+    learningId: string | null;
+    progress: Record<string, number>; 
+}
+
 export interface PlayerState {
     realmIndex: number;
     stageIndex: number;
@@ -48,6 +57,8 @@ export interface PlayerState {
     elementalMastery: Record<ElementId, number>;
     techniques: TechniqueState;
     inventory: Record<string, number>;   // itemId -> quantity
+    external: ExternalTechniqueState;
+    equipment: Record<EquipSlot, string | null>;
 }
 
 export interface MetaState {

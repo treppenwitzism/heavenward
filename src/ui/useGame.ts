@@ -8,6 +8,13 @@ import { rollCharacter } from "../game/character";
 import { consumeItem } from "../game/consumables";
 import { grantStarterKit } from "../game/inventory";
 import { equipTechnique, startLearning, upgradeTechnique } from "../game/techniques";
+import type { EquipSlot } from "../game/definitions/items";
+import { equipItem, unequipItem } from "../game/equipment";
+import {
+    equipExternal,
+    startLearningExternal,
+    unequipExternal,
+} from "../game/externalTechniques";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -111,6 +118,26 @@ export function useGame() {
         [applyAction],
     );
     const grantKit = useCallback(() => applyAction((s) => grantStarterKit(s)), [applyAction]);
+    const learnArt = useCallback(
+        (id: string) => applyAction((s) => startLearningExternal(s, id)),
+        [applyAction],
+    );
+    const equipArt = useCallback(
+        (id: string) => applyAction((s) => equipExternal(s, id)),
+        [applyAction],
+    );
+    const unequipArt = useCallback(
+        (id: string) => applyAction((s) => unequipExternal(s, id)),
+        [applyAction],
+    );
+    const equipGear = useCallback(
+        (id: string) => applyAction((s) => equipItem(s, id)),
+        [applyAction],
+    );
+    const unequipGear = useCallback(
+        (slot: EquipSlot) => applyAction((s) => unequipItem(s, slot)),
+        [applyAction],
+    );
 
     const awaken = useCallback(() => {
         const current = stateRef.current;
@@ -133,5 +160,10 @@ export function useGame() {
         upgrade,
         consume,
         grantKit,
+        learnArt,
+        equipArt,
+        unequipArt,
+        equipGear,
+        unequipGear,
     };
 }

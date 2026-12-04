@@ -1,9 +1,11 @@
 import { ITEMS, type ItemCategory } from "../game/definitions/items";
+import { equipBlockedReason } from "../game/equipment";
 import { itemCount } from "../game/inventory";
 import type { GameState } from "../game/types";
 
 const CATEGORIES: { id: ItemCategory; title: string }[] = [
   { id: "currency", title: "Currency" },
+  { id: "equipment", title: "Equipment" },
   { id: "material", title: "Materials" },
   { id: "consumable", title: "Consumables" },
 ];
@@ -11,10 +13,11 @@ const CATEGORIES: { id: ItemCategory; title: string }[] = [
 interface Props {
   state: GameState;
   onUse: (id: string) => void;
+  onEquip: (id: string) => void;
   onDevGrant: () => void;
 }
 
-export function InventoryScreen({ state, onUse, onDevGrant }: Props) {
+export function InventoryScreen({ state, onUse, onEquip, onDevGrant }: Props) {
   const owned = ITEMS.filter((item) => itemCount(state, item.id) > 0);
 
   return (
@@ -31,14 +34,23 @@ export function InventoryScreen({ state, onUse, onDevGrant }: Props) {
           <section className="panel" key={id}>
             <h2>{title}</h2>
             <ul className="items">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <strong>{item.name}</strong> × {itemCount(state, item.id).toLocaleString()}
-                  {" — "}
-                  {item.description}{" "}
-                  {item.use && <button onClick={() => onUse(item.id)}>Use</button>}
-                </li>
-              ))}
+              {items.map((item) => {
+                const blocked = item.equip ? equipBlockedReason(state, item.id) : null;
+                return (
+                  <li key={item.id}>
+                    <strong>{item.name}</strong> × {itemCount(state, item.id).toLocaleString()}
+                    {" — "}
+                    {item.description}{" "}
+                    {item.use && <button onClick={() => onUse(item.id)}>Use</button>}
+                    {item.equip &&
+                      (blocked ? (
+                        <span className="blocked">{blocked}</span>
+                      ) : (
+                        <button onClick={() => onEquip(item.id)}>Equip</button>
+                      ))}
+                  </li>
+                );
+              })}
             </ul>
           </section>
         );

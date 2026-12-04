@@ -1,18 +1,29 @@
 import { ELEMENT_IDS, ELEMENTS, type ElementId } from "./innate";
 
-export type ItemCategory = "currency" | "material" | "consumable";
+export type ItemCategory = "currency" | "material" | "consumable" | "equipment";
 
 export type ConsumableUse =
     | { kind: "qi"; seconds: number }
     | { kind: "spirit"; amount: number }
 
-    export interface ItemDef {
+export const EQUIP_SLOTS = ["weapon", "attire", "accessory", "treasure"] as const;
+export type EquipSlot = (typeof EQUIP_SLOTS)[number];
+
+export const EQUIP_SLOT_NAMES: Record<EquipSlot, string> = {
+    weapon: "Weapon",
+    attire: "Attire",
+    accessory: "Accessory",
+    treasure: "Treasure",
+};
+
+export interface ItemDef {
     id: string;
     name: string;
     category: ItemCategory;
     description: string;
     use?: ConsumableUse;
-    }
+    equip?: { slot: EquipSlot; powerBonus: number; minRealmId: string };
+}
 
 export const SPIRIT_STONE = "spirit_stone";
 export const SPIRIT_HERB = "spirit_herb";
@@ -24,6 +35,23 @@ const essences: ItemDef[] = ELEMENT_IDS.map((element) => ({
     category: "material",
     description: "Condensed elemental energy, used to refine techniques.",
 }));
+
+function gear(
+    id: string,
+    name: string,
+    slot: EquipSlot,
+    powerBonus: number,
+    minRealmId: string,
+    flavor: string,
+): ItemDef {
+    return {
+        id,
+        name,
+        category: "equipment",
+        description: `${flavor} +${Math.round(powerBonus * 100)}% Power.`,
+        equip: { slot, powerBonus, minRealmId },
+    };
+}
 
 export const ITEMS: readonly ItemDef[] = [
     {
@@ -53,6 +81,17 @@ export const ITEMS: readonly ItemDef[] = [
         description: "Restores 10 Spirit.",
         use: { kind: "spirit", amount: 10 },
     },
+    
+    gear("iron_sword", "Iron Sword", "weapon", 0.06, "qi_refining", "A plain blade of tempered iron."),
+    gear("spirit_iron_saber", "Spirit Iron Saber", "weapon", 0.12, "foundation", "Iron veined with spirit ore."),
+    gear("azure_pillar_spear", "Azure Pillar Spear", "weapon", 0.2, "core_formation", "A spear that hums with river Qi."),
+    gear("linen_robe", "Linen Robe", "attire", 0.04, "qi_refining", "Simple robes worn by new disciples."),
+    gear("beast_hide_armor", "Beast Hide Armor", "attire", 0.1, "foundation", "Cured hide from a spirit beast."),
+    gear("spirit_silk_robe", "Spirit Silk Robe", "attire", 0.16, "core_formation", "Woven silk that turns aside blows."),
+    gear("jade_bracelet", "Jade Bracelet", "accessory", 0.05, "qi_refining", "A smooth jade band."),
+    gear("spirit_jade_ring", "Spirit Jade Ring", "accessory", 0.1, "foundation", "A ring that steadies the breath."),
+    gear("spirit_gathering_pendant", "Spirit Gathering Pendant", "treasure", 0.08, "foundation", "Draws loose Qi toward its wearer."),
+    gear("ancient_relic_shard", "Ancient Relic Shard", "treasure", 0.15, "core_formation", "A fragment of something very old."),
 ];
 
 export function itemDef(id: string): ItemDef {

@@ -17,5 +17,12 @@ export const CONFIG = {
     nonInnateLearnFactor: 0.5,  // learning speed for techniques outside your root's elements
     masteryMax: 100,
     techniqueMaxRank: 5,
-    techniqueRankBonusFactor: 0.25
+    techniqueRankBonusFactor: 0.25,
+    realmPowerBase: 100,
+    realmPowerMultiplier: 8,        // Realm Power x8 per major realm
+    stagePowerStep: 0.1,            // +10% Realm Power per stage inside a realm
+    externalTechniqueSlots: 3,
+    masterySynergyThreshold: 20,    // Bonus starts above this mastery
+    masterySynergyPerPoint: 0.0025, // +0.25% technique power per mastery point
+    masterySynergyCap: 0.2,         // capped at +20%
 } as const;

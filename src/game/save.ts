@@ -4,6 +4,8 @@ import { CONFIG } from "./config";
 import { SAVE_VERSION } from "./state";
 import type { GameState, PlayerState } from "./types";
 import { emptyTechniqueState } from "./techniques";
+import { emptyEquipment } from "./equipment";
+import { emptyExternalState } from "./externalTechniques";
 
 const SAVE_KEY = "idle-cultivation-save";
 
@@ -56,6 +58,8 @@ function migrate(saved: LegacySave | undefined): GameState | null {
             elementalMastery: saved.player.elementalMastery ?? startingMastery(root), // added in v4
             techniques: { ...emptyTechniqueState(), ...saved.player.techniques }, // v5; ranks added in v6
             inventory: saved.player.inventory ?? {}, // added in v6
+            external: { ...emptyExternalState(), ...saved.player.external }, // added in v7
+            equipment: { ...emptyEquipment(), ...saved.player.equipment }, // added in v7
         },
     };
 }

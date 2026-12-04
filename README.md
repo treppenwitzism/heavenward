@@ -1,2 +1,2 @@
-# heavenward
-An Idle Cultivation game
+Heavenward
+An Idle Cultivation game.

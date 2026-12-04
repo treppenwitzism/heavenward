@@ -1,13 +1,21 @@
+export interface BreakthroughRecord {
+  fromRealmId: string;
+  foundation: number;        // 0-100 score at the moment of breakthrough
+  rewardMultiplier: number;
+  at: number;                
+}
+
 export interface PlayerState {
-  realmIndex: number;   // index into REALMS
-  stageIndex: number;   // index into that realm's stages
-  qi: number;           // current Qi (spendable / stage progress)
-  lifetimeQi: number;   // total ever gathered (the "Cultivation" attribute)
+  realmIndex: number;   
+  stageIndex: number;   
+  qi: number;           
+  lifetimeQi: number;   
+  breakthroughs: BreakthroughRecord[];  
 }
 
 export interface MetaState {
   saveVersion: number;
-  lastSimulatedAt: number; // ms timestamp (Date.now())
+  lastSimulatedAt: number; // (Date.now())
 }
 
 export interface GameState {

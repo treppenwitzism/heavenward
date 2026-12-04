@@ -1,6 +1,7 @@
 import { CONFIG } from "./config";
 import { REALMS, stageCost } from "./definitions/realms";
 import type { GameState } from "./types";
+import { foundationRateMultiplier } from "./foundation";
 
 export interface SimulationResult {
     state: GameState;
@@ -8,9 +9,10 @@ export interface SimulationResult {
     elapsedMs: number; // after clamping and capping
 }
 
-// Placeholder
-export function cultivationRate(): number {
-    return CONFIG.qiBaseRate;
+export function cultivationRate(state: GameState): number {
+    const realmRate = CONFIG.realmRateMultiplier ** state.player.realmIndex;
+    const foundationRate = foundationRateMultiplier(state.player.breakthroughs);
+    return CONFIG.qiBaseRate * realmRate * foundationRate;
 }
 
 export function simulate(state: GameState, now: number): SimulationResult {
@@ -19,7 +21,7 @@ export function simulate(state: GameState, now: number): SimulationResult {
     const maxMs = CONFIG.offlineCapHours * 3_600_000;
     const elapsedMs = Math.min(Math.max(rawMs, 0), maxMs);
 
-    const qiGained = cultivationRate() * (elapsedMs / 1000);
+    const qiGained = cultivationRate(state) * (elapsedMs / 1000);
 
     const { realmIndex } = state.player;
     let { stageIndex, qi, lifetimeQi } = state.player;
@@ -36,7 +38,7 @@ export function simulate(state: GameState, now: number): SimulationResult {
 
     return {
         state: {
-            player: { realmIndex, stageIndex, qi, lifetimeQi },
+            player: { ...state.player, stageIndex, qi, lifetimeQi },
             meta: { ...state.meta, lastSimulatedAt: now },
         },
         qiGained,

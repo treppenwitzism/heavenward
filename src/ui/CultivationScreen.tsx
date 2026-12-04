@@ -1,7 +1,7 @@
+import { foundationPreview } from "../game/breakthrough";
 import { REALMS, stageCost } from "../game/definitions/realms";
 import {
   cultivationRate,
-  excessQi,
   isBreakthroughReady,
   type SimulationResult,
 } from "../game/simulate";
@@ -20,6 +20,7 @@ interface Props {
   state: GameState;
   offlineSummary: SimulationResult | null;
   onDismissSummary: () => void;
+  onBreakthrough: () => void;
   onReset: () => void;
 }
 
@@ -27,13 +28,15 @@ export function CultivationScreen({
   state,
   offlineSummary,
   onDismissSummary,
+  onBreakthrough,
   onReset,
 }: Props) {
   const { realmIndex, stageIndex, qi, lifetimeQi } = state.player;
   const realm = REALMS[realmIndex];
+  const nextRealm = REALMS[realmIndex + 1]; 
   const cost = stageCost(realm, stageIndex);
   const percent = Math.min(100, (qi / cost) * 100);
-  const ready = isBreakthroughReady(state);
+  const preview = isBreakthroughReady(state) ? foundationPreview(state) : null;
 
   return (
     <main className="screen">
@@ -60,13 +63,23 @@ export function CultivationScreen({
           {fmt(qi)} / {fmt(cost)} Qi
         </p>
 
-        {ready && (
-          <p className="ready">
-            Ready to break through. Tempering pool: {fmt(excessQi(state))} Qi
-          </p>
+        {preview && (
+          <div className="breakthrough">
+            <p className="ready">Ready to break through.</p>
+            <p>Tempering pool: {fmt(preview.excess)} Qi (keeps growing while you wait)</p>
+            <p>
+              Foundation: {preview.score} ({preview.quality.name}) — reward ×
+              {preview.quality.rewardMultiplier.toFixed(2)}
+            </p>
+            {nextRealm ? (
+              <button onClick={onBreakthrough}>Break through to {nextRealm.name}</button>
+            ) : (
+              <p>This is the highest realm available so far.</p>
+            )}
+          </div>
         )}
 
-        <p>Cultivation rate: {cultivationRate().toFixed(2)} Qi/s</p>
+        <p>Cultivation rate: {cultivationRate(state).toFixed(2)} Qi/s</p>
         <p>Lifetime Qi gathered: {fmt(lifetimeQi)}</p>
       </section>
 

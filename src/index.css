@@ -36,3 +36,9 @@ body {
 .dev {
   opacity: 0.6;
 }
+
+.breakthrough {
+  border-top: 1px solid #3a3f5c;
+  margin-top: 1rem;
+  padding-top: 0.5rem;
+}

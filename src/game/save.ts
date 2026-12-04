@@ -1,6 +1,6 @@
 import { del, get, set } from "idb-keyval";
 import { SAVE_VERSION } from "./state";
-import type { GameState } from "./types";
+import type { GameState, PlayerState } from "./types";
 
 const SAVE_KEY = "idle-cultivation-save";
 
@@ -25,7 +25,18 @@ export async function deleteSave(): Promise<void> {
     await del(SAVE_KEY);
 }
 
-function migrate(saved: GameState | undefined): GameState | null {
-    if (!saved || saved.meta?.saveVersion !== SAVE_VERSION) return null;
-    return saved;
+interface SaveV1 {
+  meta: { saveVersion: number; lastSimulatedAt: number };
+  player: Omit<PlayerState, "breakthroughs">;
+}
+
+function migrate(saved: SaveV1 | GameState | undefined): GameState | null {
+  if (!saved) return null;
+  if (saved.meta.saveVersion === 1) {
+    return {
+      meta: { ...saved.meta, saveVersion: 2 },
+      player: { ...saved.player, breakthroughs: [] },
+    };
+  }
+  return saved.meta.saveVersion === SAVE_VERSION ? (saved as GameState) : null;
 }

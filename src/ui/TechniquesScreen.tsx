@@ -1,9 +1,15 @@
+import { CONFIG } from "../game/config";
 import { ELEMENTS } from "../game/definitions/innate";
+import { itemDef } from "../game/definitions/items";
 import { INTERNAL_TECHNIQUES, techniqueDef } from "../game/definitions/techniques";
 import {
   learnBlockedReason,
   learnSpeed,
+  techniqueQiBonus,
+  techniqueRank,
   techniqueRateMultiplier,
+  upgradeBlockedReason,
+  upgradeCost,
 } from "../game/techniques";
 import type { GameState } from "../game/types";
 
@@ -19,9 +25,10 @@ interface Props {
   state: GameState;
   onLearn: (id: string) => void;
   onEquip: (id: string | null) => void;
+  onUpgrade: (id: string) => void;
 }
 
-export function TechniquesScreen({ state, onLearn, onEquip }: Props) {
+export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) {
   const { techniques, root } = state.player;
   const equipped = techniques.equipped ? techniqueDef(techniques.equipped) : null;
 
@@ -45,21 +52,40 @@ export function TechniquesScreen({ state, onLearn, onEquip }: Props) {
         const speed = learnSpeed(root, def);
         const remaining = formatTime((def.learnSeconds - progress) / speed);
 
+        const rank = techniqueRank(techniques, def.id);
+        const cost = upgradeCost(def, rank);
+        const upgradeBlocked = learned ? upgradeBlockedReason(state, def) : null;
+
         return (
           <section className="panel" key={def.id}>
             <h2>{def.name}</h2>
             <p>
               {def.rarity} · {def.element ? ELEMENTS[def.element].name : "Neutral"} · Qi +
-              {Math.round(def.qiBonus * 100)}%
+              {Math.round(techniqueQiBonus(def, rank) * 100)}%
               {def.masteryPerHour > 0 && ` · +${def.masteryPerHour} mastery/hour`}
             </p>
 
             {learned ? (
-              isEquipped ? (
-                <button onClick={() => onEquip(null)}>Unequip</button>
-              ) : (
-                <button onClick={() => onEquip(def.id)}>Equip</button>
-              )
+              <>
+                <p>
+                  Rank {rank} / {CONFIG.techniqueMaxRank}
+                </p>
+                {isEquipped ? (
+                  <button onClick={() => onEquip(null)}>Unequip</button>
+                ) : (
+                  <button onClick={() => onEquip(def.id)}>Equip</button>
+                )}{" "}
+                {upgradeBlocked ? (
+                  <p className="blocked">{upgradeBlocked}</p>
+                ) : (
+                  cost && (
+                    <button onClick={() => onUpgrade(def.id)}>
+                      Upgrade to rank {rank + 1} ({cost.stones} Spirit Stones +{" "}
+                      {cost.materialCount} {itemDef(cost.materialId).name})
+                    </button>
+                  )
+                )}
+              </>
             ) : (
               <>
                 {progress > 0 && (

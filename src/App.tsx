@@ -2,10 +2,18 @@ import { useState } from "react";
 import { AwakeningScreen } from "./ui/AwakeningScreen";
 import { CharacterScreen } from "./ui/CharacterScreen";
 import { CultivationScreen } from "./ui/CultivationScreen";
-import { useGame } from "./ui/useGame";
+import { InventoryScreen } from "./ui/InventoryScreen";
 import { TechniquesScreen } from "./ui/TechniquesScreen";
+import { useGame } from "./ui/useGame";
 
-type Tab = "cultivation" | "techniques" | "character";
+type Tab = "cultivation" | "techniques" | "inventory" | "character";
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "cultivation", label: "Cultivation" },
+  { id: "techniques", label: "Techniques" },
+  { id: "inventory", label: "Inventory" },
+  { id: "character", label: "Character" },
+];
 
 export default function App() {
   const {
@@ -17,6 +25,9 @@ export default function App() {
     awaken,
     learnTechnique,
     equip,
+    upgrade,
+    consume,
+    grantKit,
   } = useGame();
   const [tab, setTab] = useState<Tab>("cultivation");
 
@@ -26,15 +37,11 @@ export default function App() {
   return (
     <>
       <nav className="tabs">
-        <button aria-pressed={tab === "cultivation"} onClick={() => setTab("cultivation")}>
-          Cultivation
-        </button>
-        <button aria-pressed={tab === "techniques"} onClick={() => setTab("techniques")}>
-          Techniques
-        </button>
-        <button aria-pressed={tab === "character"} onClick={() => setTab("character")}>
-          Character
-        </button>
+        {TABS.map(({ id, label }) => (
+          <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
       </nav>
 
       {tab === "cultivation" && (
@@ -47,7 +54,15 @@ export default function App() {
         />
       )}
       {tab === "techniques" && (
-        <TechniquesScreen state={state} onLearn={learnTechnique} onEquip={equip} />
+        <TechniquesScreen
+          state={state}
+          onLearn={learnTechnique}
+          onEquip={equip}
+          onUpgrade={upgrade}
+        />
+      )}
+      {tab === "inventory" && (
+        <InventoryScreen state={state} onUse={consume} onDevGrant={grantKit} />
       )}
       {tab === "character" && <CharacterScreen state={state} />}
     </>

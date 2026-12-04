@@ -32,6 +32,7 @@ export interface TechniqueState {
     equipped: string | null;
     learningId: string | null;
     progress: Record<string, number>;
+    ranks: Record<string, number>;      // rank per technique; missing = rank 1
 }
 
 export interface PlayerState {
@@ -46,6 +47,7 @@ export interface PlayerState {
     rootBone: RootBone;
     elementalMastery: Record<ElementId, number>;
     techniques: TechniqueState;
+    inventory: Record<string, number>;   // itemId -> quantity
 }
 
 export interface MetaState {

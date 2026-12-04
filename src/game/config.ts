@@ -16,4 +16,6 @@ export const CONFIG = {
     secondaryMasteryFactor: 0.5,    // extra root elements start at this share of mastery
     nonInnateLearnFactor: 0.5,  // learning speed for techniques outside your root's elements
     masteryMax: 100,
+    techniqueMaxRank: 5,
+    techniqueRankBonusFactor: 0.25
 } as const;

@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
+import { CONFIG } from "./config";
 import { INTERNAL_TECHNIQUES, techniqueDef } from "./definitions/techniques";
+import { essenceId, itemDef } from "./definitions/items";
 import { REALMS } from "./definitions/realms";
+import { addItems, itemCount } from "./inventory";
 import { cultivationRate, simulate } from "./simulate";
 import { createInitialState } from "./state";
-import { equipTechnique, learnBlockedReason, startLearning } from "./techniques";
+import {
+  equipTechnique,
+  learnBlockedReason,
+  startLearning,
+  techniqueQiBonus,
+  upgradeCost,
+  upgradeTechnique,
+} from "./techniques";
 import { TEST_CHARACTER } from "./testing";
 
 const sec = (s: number) => s * 1000;
@@ -18,6 +28,8 @@ describe("technique catalogue", () => {
       expect(REALMS.some((r) => r.id === t.minRealmId)).toBe(true);
       expect(t.qiBonus).toBeGreaterThanOrEqual(0);
       expect(t.qiBonus).toBeLessThanOrEqual(1); // GDD range: 1.00x-2.00x
+      expect(techniqueQiBonus(t, CONFIG.techniqueMaxRank)).toBeLessThanOrEqual(1);
+      expect(() => itemDef(upgradeCost(t, 1)!.materialId)).not.toThrow();
     }
   });
 });
@@ -85,6 +97,7 @@ describe("equipped technique", () => {
           equipped: "starter_fire",
           learningId: null,
           progress: {},
+          ranks: {},
         },
       },
     };
@@ -115,5 +128,56 @@ describe("equipTechnique", () => {
   });
   it("allows unequipping", () => {
     expect(equipTechnique(start(), null)).not.toBeNull();
+  });
+});
+
+describe("rank upgrades", () => {
+  const learnedFire = () => {
+    const s = start();
+    return addItems(
+      {
+        ...s,
+        player: {
+          ...s.player,
+          techniques: {
+            learned: ["starter_fire"],
+            equipped: "starter_fire",
+            learningId: null,
+            progress: {},
+            ranks: {},
+          },
+        },
+      },
+      [
+        { id: "spirit_stone", amount: 5 },
+        { id: essenceId("fire"), amount: 1 },
+      ],
+    );
+  };
+
+  it("costs double in stones and add one essence per rank", () => {
+    const def = techniqueDef("starter_fire");
+    expect(upgradeCost(def, 1)).toEqual({ stones: 5, materialId: "essence_fire", materialCount: 1 });
+    expect(upgradeCost(def, 3)).toEqual({ stones: 20, materialId: "essence_fire", materialCount: 3 });
+    expect(upgradeCost(def, 5)).toBeNull();
+  });
+
+  it("pays the cost and raises the rank", () => {
+    const after = upgradeTechnique(learnedFire(), "starter_fire")!;
+    expect(after.player.techniques.ranks["starter_fire"]).toBe(2);
+    expect(itemCount(after, "spirit_stone")).toBe(0);
+    expect(itemCount(after, essenceId("fire"))).toBe(0);
+  });
+
+  it("is refused when you can't afford it", () => {
+    const s = start();
+    const poor = { ...learnedFire(), player: { ...learnedFire().player, inventory: {} } };
+    expect(upgradeTechnique(poor, "starter_fire")).toBeNull();
+    expect(upgradeTechnique(s, "starter_fire")).toBeNull();
+  });
+
+  it("raises the Qi rate: rank 2 = +18.75%", () => {
+    const after = upgradeTechnique(learnedFire(), "starter_fire")!;
+    expect(cultivationRate(after)).toBeCloseTo(1.1875);
   });
 });

@@ -54,7 +54,8 @@ function migrate(saved: LegacySave | undefined): GameState | null {
             root, // added in v4
             rootBone: saved.player.rootBone ?? rolled.rootBone, // added in v4
             elementalMastery: saved.player.elementalMastery ?? startingMastery(root), // added in v4
-            techniques: saved.player.techniques ?? emptyTechniqueState(), // added in v5
+            techniques: { ...emptyTechniqueState(), ...saved.player.techniques }, // v5; ranks added in v6
+            inventory: saved.player.inventory ?? {}, // added in v6
         },
     };
 }

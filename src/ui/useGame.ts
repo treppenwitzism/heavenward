@@ -5,7 +5,9 @@ import { createInitialState } from "../game/state";
 import type { GameState } from "../game/types";
 import { breakthrough } from "../game/breakthrough";
 import { rollCharacter } from "../game/character";
-import { equipTechnique, startLearning } from "../game/techniques";
+import { consumeItem } from "../game/consumables";
+import { grantStarterKit } from "../game/inventory";
+import { equipTechnique, startLearning, upgradeTechnique } from "../game/techniques";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -100,6 +102,16 @@ export function useGame() {
         [applyAction],
     );
 
+    const upgrade = useCallback(
+        (id: string) => applyAction((s) => upgradeTechnique(s, id)),
+        [applyAction],
+    );
+    const consume = useCallback(
+        (id: string) => applyAction((s) => consumeItem(s, id)),
+        [applyAction],
+    );
+    const grantKit = useCallback(() => applyAction((s) => grantStarterKit(s)), [applyAction]);
+
     const awaken = useCallback(() => {
         const current = stateRef.current;
         if (!current) return;
@@ -109,5 +121,17 @@ export function useGame() {
         void saveGame(next);
     }, []);
 
-    return { state, offlineSummary, dismissOfflineSummary, resetGame, breakthroughNow, awaken, learnTechnique, equip };
+    return {
+        state,
+        offlineSummary,
+        dismissOfflineSummary,
+        resetGame,
+        breakthroughNow,
+        awaken,
+        learnTechnique,
+        equip,
+        upgrade,
+        consume,
+        grantKit,
+    };
 }

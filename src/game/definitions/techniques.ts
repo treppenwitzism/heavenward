@@ -12,6 +12,7 @@ export interface InternalTechniqueDef {
   learnSeconds: number;      // time to learn at normal speed
   qiBonus: number;           // 0.15 = +15% Qi rate while equipped
   masteryPerHour: number;    // element mastery gained per hour while equipped
+  upgradeStones: number;     // Spirit Stones for rank 1 -> 2; doubles each rank
 }
 
 // One common starter scripture per element, same numbers for each.
@@ -26,6 +27,7 @@ function starterScripture(element: ElementId, name: string): InternalTechniqueDe
     learnSeconds: 600,
     qiBonus: 0.15,
     masteryPerHour: 2,
+    upgradeStones: 5,
   };
 }
 
@@ -40,6 +42,7 @@ export const INTERNAL_TECHNIQUES: readonly InternalTechniqueDef[] = [
     learnSeconds: 300,
     qiBonus: 0.1,
     masteryPerHour: 0,
+    upgradeStones: 3,
   },
   starterScripture("wood", "Verdant Spring Scripture"),
   starterScripture("fire", "Crimson Flame Scripture"),
@@ -61,6 +64,7 @@ export const INTERNAL_TECHNIQUES: readonly InternalTechniqueDef[] = [
     learnSeconds: 3600,
     qiBonus: 0.35,
     masteryPerHour: 0.5,
+    upgradeStones: 25,
   },
 ];
 

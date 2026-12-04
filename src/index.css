@@ -66,3 +66,10 @@ body {
 .items li {
   margin-bottom: 0.5rem;
 }
+
+.log {
+  white-space: pre-wrap;
+  max-height: 20rem;
+  overflow-y: auto;
+  font-size: 0.85rem;
+}

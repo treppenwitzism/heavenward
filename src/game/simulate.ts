@@ -1,11 +1,12 @@
 import { CONFIG } from "./config";
 import { rootGrade } from "./definitions/innate";
 import { REALMS, stageCost } from "./definitions/realms";
+import { effectQiMultiplier } from "./effects";
+import { advanceExternalTechniques } from "./externalTechniques";
 import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
 import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
-import { advanceExternalTechniques } from "./externalTechniques";
 
 export interface SimulationResult {
   state: GameState;
@@ -14,23 +15,27 @@ export interface SimulationResult {
 }
 
 export function cultivationRate(state: GameState): number {
-  const { realmIndex, breakthroughs, spirit, root, techniques } = state.player;
+  const { realmIndex, breakthroughs, spirit, root, techniques, effects } = state.player;
   const rootRate = rootGrade(root.gradeId).cultivationMultiplier;
   const techniqueRate = techniqueRateMultiplier(techniques);
   const realmRate = CONFIG.realmRateMultiplier ** realmIndex;
   const foundationRate = foundationRateMultiplier(breakthroughs);
   const spiritRate = spiritRateMultiplier(spirit);
-  return CONFIG.qiBaseRate * rootRate * techniqueRate * realmRate * foundationRate * spiritRate;
+  const effectRate = effectQiMultiplier(effects);
+  return (
+    CONFIG.qiBaseRate *
+    rootRate *
+    techniqueRate *
+    realmRate *
+    foundationRate *
+    spiritRate *
+    effectRate
+  );
 }
 
-export function simulate(state: GameState, now: number): SimulationResult {
-  const rawMs = now - state.meta.lastSimulatedAt;
-  const maxMs = CONFIG.offlineCapHours * 3_600_000;
-  const elapsedMs = Math.min(Math.max(rawMs, 0), maxMs);
-  const elapsedSec = elapsedMs / 1000;
-
+function step(state: GameState, dtSec: number): { state: GameState; qiGained: number } {
   const rate = cultivationRate(state);
-  const qiGained = rate * elapsedSec;
+  const qiGained = rate * dtSec;
 
   const { realmIndex } = state.player;
   let { stageIndex, qi, lifetimeQi } = state.player;
@@ -49,21 +54,25 @@ export function simulate(state: GameState, now: number): SimulationResult {
   let temperingSec = 0;
   if (stageIndex === lastStage && realmIndex < REALMS.length - 1) {
     const excess = Math.max(0, qi - stageCost(realm, lastStage));
-    temperingSec = Math.min(elapsedSec, excess / rate);
+    temperingSec = Math.min(dtSec, excess / rate);
   }
 
   const spirit = advanceSpirit(
     state.player.spirit,
     state.player.temperingSeconds,
-    elapsedSec,
+    dtSec,
     temperingSec,
   );
+  const { techniques, elementalMastery } = advanceTechniques(state.player, dtSec);
+  const external = advanceExternalTechniques(state.player, dtSec);
 
-  const { techniques, elementalMastery } = advanceTechniques(state.player, elapsedSec);
-  const external = advanceExternalTechniques(state.player, elapsedSec);
+  const effects = state.player.effects
+    .map((e) => ({ ...e, remainingSeconds: e.remainingSeconds - dtSec }))
+    .filter((e) => e.remainingSeconds > 0);
 
   return {
     state: {
+      ...state,
       player: {
         ...state.player,
         stageIndex,
@@ -74,9 +83,33 @@ export function simulate(state: GameState, now: number): SimulationResult {
         techniques,
         elementalMastery,
         external,
+        effects,
       },
-      meta: { ...state.meta, lastSimulatedAt: now },
     },
+    qiGained,
+  };
+}
+
+export function simulate(state: GameState, now: number): SimulationResult {
+  const rawMs = now - state.meta.lastSimulatedAt;
+  const maxMs = CONFIG.offlineCapHours * 3_600_000;
+  const elapsedMs = Math.min(Math.max(rawMs, 0), maxMs);
+
+  let current = state;
+  let remaining = elapsedMs / 1000;
+  let qiGained = 0;
+
+  while (remaining > 0) {
+    const live = current.player.effects.filter((e) => e.remainingSeconds > 0);
+    const dt = Math.min(remaining, ...live.map((e) => e.remainingSeconds));
+    const result = step(current, dt);
+    current = result.state;
+    qiGained += result.qiGained;
+    remaining -= dt;
+  }
+
+  return {
+    state: { ...current, meta: { ...current.meta, lastSimulatedAt: now } },
     qiGained,
     elapsedMs,
   };

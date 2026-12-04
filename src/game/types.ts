@@ -39,9 +39,20 @@ export interface TechniqueState {
 
 export interface ExternalTechniqueState {
     learned: string[];
-    equipped: string[];             
+    equipped: string[];
     learningId: string | null;
-    progress: Record<string, number>; 
+    progress: Record<string, number>;
+}
+
+export interface ActiveEffect {
+    id: string;
+    remainingSeconds: number;
+}
+
+export interface RaidState {
+    unlocked: string[];
+    cleared: string[];
+    offerSeed: number;
 }
 
 export interface PlayerState {
@@ -59,6 +70,8 @@ export interface PlayerState {
     inventory: Record<string, number>;   // itemId -> quantity
     external: ExternalTechniqueState;
     equipment: Record<EquipSlot, string | null>;
+    effects: ActiveEffect[];
+    raids: RaidState;
 }
 
 export interface MetaState {

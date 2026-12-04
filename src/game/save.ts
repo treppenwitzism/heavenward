@@ -6,6 +6,7 @@ import type { GameState, PlayerState } from "./types";
 import { emptyTechniqueState } from "./techniques";
 import { emptyEquipment } from "./equipment";
 import { emptyExternalState } from "./externalTechniques";
+import { emptyRaidState } from "./raids";
 
 const SAVE_KEY = "idle-cultivation-save";
 
@@ -60,6 +61,8 @@ function migrate(saved: LegacySave | undefined): GameState | null {
             inventory: saved.player.inventory ?? {}, // added in v6
             external: { ...emptyExternalState(), ...saved.player.external }, // added in v7
             equipment: { ...emptyEquipment(), ...saved.player.equipment }, // added in v7
+            effects: saved.player.effects ?? [], // added in v8
+            raids: { ...emptyRaidState(Date.now()), ...saved.player.raids }, // added in v8
         },
     };
 }

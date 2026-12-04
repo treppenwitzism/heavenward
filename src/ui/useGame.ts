@@ -15,6 +15,8 @@ import {
     startLearningExternal,
     unequipExternal,
 } from "../game/externalTechniques";
+import { BOSS_RAIDS } from "../game/definitions/raids";
+import { runRaid, unlockRaid, type RaidReport, type RaidTarget } from "../game/raids";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -74,6 +76,8 @@ export function useGame() {
         };
     }, [ready]);
 
+    const [report, setReport] = useState<RaidReport | null>(null);
+
     const dismissOfflineSummary = useCallback(() => setOfflineSummary(null), []);
 
     const resetGame = useCallback(async () => {
@@ -82,6 +86,7 @@ export function useGame() {
         stateRef.current = fresh;
         setState(fresh);
         setOfflineSummary(null);
+        setReport(null);
     }, []);
 
     const applyAction = useCallback(
@@ -139,6 +144,26 @@ export function useGame() {
         [applyAction],
     );
 
+    const startRaid = useCallback((target: RaidTarget) => {
+        const current = stateRef.current;
+        if (!current) return;
+        const now = Date.now();
+        const { state: caughtUp } = simulate(current, now);
+        const outcome = runRaid(caughtUp, target, Math.floor(Math.random() * 2 ** 31));
+        if (!outcome) return;
+        stateRef.current = outcome.state;
+        setState(outcome.state);
+        setReport(outcome.report);
+        void saveGame(outcome.state);
+    }, []);
+
+    const dismissReport = useCallback(() => setReport(null), []);
+
+    const devUnlockRaids = useCallback(
+        () => applyAction((s) => BOSS_RAIDS.reduce((acc, b) => unlockRaid(acc, b.id) ?? acc, s)),
+        [applyAction],
+    );
+
     const awaken = useCallback(() => {
         const current = stateRef.current;
         if (!current) return;
@@ -165,5 +190,9 @@ export function useGame() {
         unequipArt,
         equipGear,
         unequipGear,
+        report,
+        startRaid,
+        dismissReport,
+        devUnlockRaids,
     };
 }

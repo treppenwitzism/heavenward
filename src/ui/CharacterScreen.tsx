@@ -34,7 +34,9 @@ export function CharacterScreen({ state, onUnequip }: Props) {
         <p>
           Realm base {Math.floor(power.base).toLocaleString()} × (1 +{" "}
           {(power.techniqueBonus * 100).toFixed(1)}% combat arts +{" "}
+          {(power.equipmentBonus * 100).toFixed(1)}% equipment
           {(power.equipmentBonus * 100).toFixed(1)}% equipment)
+          {power.condition < 1 && ` × ${power.condition.toFixed(2)} (injured)`})
         </p>
       </section>
 

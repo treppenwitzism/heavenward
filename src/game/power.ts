@@ -1,13 +1,15 @@
 import { CONFIG } from "./config";
 import { externalTechniqueDef } from "./definitions/externalTechniques";
 import { EQUIP_SLOTS, itemDef } from "./definitions/items";
+import { effectPowerMultiplier } from "./effects";
 import { externalPowerContribution } from "./externalTechniques";
 import type { GameState, PlayerState } from "./types";
 
 export interface PowerBreakdown {
-  base: number;  
+  base: number;         
   techniqueBonus: number; 
   equipmentBonus: number; 
+  condition: number;   
   total: number;
 }
 
@@ -33,18 +35,18 @@ function equipmentBonus(player: PlayerState): number {
   }, 0);
 }
 
-
-// Power = Realm Power x (1 + combat arts + equipment)
-
+// Power = Realm Power x (1 + combat arts + equipment) x condition.
 export function powerLevel(state: GameState): PowerBreakdown {
-  const { realmIndex, stageIndex } = state.player;
+  const { realmIndex, stageIndex, effects } = state.player;
   const base = realmPower(realmIndex, stageIndex);
   const techniques = techniqueBonus(state.player);
   const equipment = equipmentBonus(state.player);
+  const condition = effectPowerMultiplier(effects);
   return {
     base,
     techniqueBonus: techniques,
     equipmentBonus: equipment,
-    total: base * (1 + techniques + equipment),
+    condition,
+    total: base * (1 + techniques + equipment) * condition,
   };
 }

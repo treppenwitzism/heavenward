@@ -4,8 +4,9 @@ import type { Character, GameState } from "./types";
 import { emptyTechniqueState } from "./techniques";
 import { emptyEquipment } from "./equipment";
 import { emptyExternalState } from "./externalTechniques";
+import { emptyRaidState } from "./raids";
 
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 export function createInitialState(now: number, character: Character): GameState {
     return {
@@ -24,6 +25,8 @@ export function createInitialState(now: number, character: Character): GameState
             inventory: {},
             external: emptyExternalState(),
             equipment: emptyEquipment(),
+            effects: [],
+            raids: emptyRaidState(now),
         },
         meta: { saveVersion: SAVE_VERSION, lastSimulatedAt: now, awakened: false },
     };

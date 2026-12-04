@@ -7,6 +7,9 @@ import {
     type SimulationResult,
 } from "../game/simulate";
 import type { GameState } from "../game/types";
+import { effectDef } from "../game/definitions/effects";
+import { currentInjury } from "../game/effects";
+import { formatTime } from "./format";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -40,6 +43,7 @@ export function CultivationScreen({
     const preview = isBreakthroughReady(state) ? foundationPreview(state) : null;
     const spirit = state.player.spirit;
     const band = spiritBand(spirit);
+    const injury = currentInjury(state.player.effects);
 
     return (
         <main className="screen">
@@ -87,6 +91,12 @@ export function CultivationScreen({
                 )}
 
                 <p>Cultivation rate: {cultivationRate(state).toFixed(2)} Qi/s</p>
+                {injury && (
+                    <p className="blocked">
+                        {effectDef(injury.id).name}: Qi rate ×{effectDef(injury.id).qiMultiplier} —{" "}
+                        {formatTime(injury.remainingSeconds)} left
+                    </p>
+                )}
                 <p>
                     Spirit: {Math.floor(spirit)} / 100 ({band.name})
                     {band.rateMultiplier < 1 && ` — Qi rate ×${band.rateMultiplier}`}

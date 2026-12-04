@@ -6,13 +6,15 @@ import { ExternalTechniquesScreen } from "./ui/ExternalTechniquesScreen";
 import { InventoryScreen } from "./ui/InventoryScreen";
 import { TechniquesScreen } from "./ui/TechniquesScreen";
 import { useGame } from "./ui/useGame";
+import { RaidsScreen } from "./ui/RaidsScreen";
 
-type Tab = "cultivation" | "techniques" | "arts" | "inventory" | "character";
+type Tab = "cultivation" | "techniques" | "arts" | "inventory" | "character" | "raids";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "cultivation", label: "Cultivation" },
   { id: "techniques", label: "Techniques" },
   { id: "arts", label: "Combat Arts" },
+  { id: "raids", label: "Raids" },
   { id: "inventory", label: "Inventory" },
   { id: "character", label: "Character" },
 ];
@@ -66,6 +68,15 @@ export default function App() {
           onUse={game.consume}
           onEquip={game.equipGear}
           onDevGrant={game.grantKit}
+        />
+      )}
+      {tab === "raids" && (
+        <RaidsScreen
+          state={state}
+          report={game.report}
+          onRaid={game.startRaid}
+          onDismissReport={game.dismissReport}
+          onDevUnlock={game.devUnlockRaids}
         />
       )}
       {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}

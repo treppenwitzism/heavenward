@@ -25,4 +25,14 @@ export const CONFIG = {
     masterySynergyThreshold: 20,    // Bonus starts above this mastery
     masterySynergyPerPoint: 0.0025, // +0.25% technique power per mastery point
     masterySynergyCap: 0.2,         // capped at +20%
+    battleHpFactor: 10,        // HP = Power x 10
+    battleAttackFactor: 1,     // Attack = Power x 1
+    battleDefenceFactor: 0.3,  // Defence = Power x 0.3
+    battleVarianceMin: 0.9,    // GDD 8.3: small random factor
+    battleVarianceMax: 1.1,
+    elementAdvantage: 1.25,
+    elementDisadvantage: 0.8,
+    battleTurnLimit: 100,      // total turns (both sides) before a stalemate
+    raidAssumedBonus: 0.2,     // generated enemies assume this much arts/gear bonus
+    raidRewardRealmMultiplier: 2,
 } as const;

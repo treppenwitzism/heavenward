@@ -1,0 +1,74 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { deleteSave, loadGame, saveGame } from "../game/save";
+import { simulate, type SimulationResult } from "../game/simulate";
+import { createInitialState } from "../game/state";
+import type { GameState } from "../game/types";
+
+const TICK_MS = 250;
+const AUTOSAVE_MS = 10_000;
+const MIN_OFFLINE_SUMMARY_MS = 10_000; 
+
+export function useGame() {
+  const [state, setState] = useState<GameState | null>(null);
+  const [offlineSummary, setOfflineSummary] = useState<SimulationResult | null>(null);
+  const stateRef = useRef<GameState | null>(null);
+  const ready = state !== null;
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const saved = await loadGame();
+      if (cancelled) return;
+      const now = Date.now();
+      const result = simulate(saved ?? createInitialState(now), now);
+      stateRef.current = result.state;
+      setState(result.state);
+      if (saved && result.elapsedMs >= MIN_OFFLINE_SUMMARY_MS) {
+        setOfflineSummary(result);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const id = setInterval(() => {
+      const current = stateRef.current;
+      if (!current) return;
+      const { state: next } = simulate(current, Date.now());
+      stateRef.current = next;
+      setState(next);
+    }, TICK_MS);
+    return () => clearInterval(id);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const save = () => {
+      if (stateRef.current) void saveGame(stateRef.current);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") save();
+    };
+    const id = setInterval(save, AUTOSAVE_MS);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [ready]);
+
+  const dismissOfflineSummary = useCallback(() => setOfflineSummary(null), []);
+
+  const resetGame = useCallback(async () => {
+    await deleteSave();
+    const fresh = createInitialState(Date.now());
+    stateRef.current = fresh;
+    setState(fresh);
+    setOfflineSummary(null);
+  }, []);
+
+  return { state, offlineSummary, dismissOfflineSummary, resetGame };
+}

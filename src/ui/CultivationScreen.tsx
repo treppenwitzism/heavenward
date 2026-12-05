@@ -64,7 +64,7 @@ export function CultivationScreen({
                 </h1>
 
                 <div className="bar" role="progressbar" aria-valuenow={Math.round(percent)}>
-                    <div className="bar-fill" style={{ width: `${percent}%` }} />
+                    <div className="bar-fill fill-spirit" style={{ width: `${percent}%` }} />
                 </div>
                 <p>
                     {fmt(qi)} / {fmt(cost)} Qi

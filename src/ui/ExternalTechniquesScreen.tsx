@@ -73,7 +73,7 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
               <>
                 {progress > 0 && (
                   <div className="bar" role="progressbar" aria-valuenow={Math.round(percent)}>
-                    <div className="bar-fill" style={{ width: `${percent}%` }} />
+                    <div className="bar-fill fill-progress" style={{ width: `${percent}%` }} />
                   </div>
                 )}
                 {blocked ? (

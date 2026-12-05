@@ -1,0 +1,297 @@
+/* ---- Scale and colours ---- */
+:root {
+    --px: 2;
+    --u: calc(var(--px) * 1px);
+    --fill-h: 8;
+    --bgpx: max(calc(100vw / 640), calc(100vh / 360));
+
+    --bg: #181425;
+    --ink: #181425;
+    --deep: #262b44;
+    --panel: #3a4466;
+    --edge: #5a6988;
+    --mute: #8b9bb4;
+    --text: #c0cbdc;
+    --accent: #feae34;
+
+    --frame-inset: 0px;
+
+    --pane-w: min(30rem, 30vw);
+}
+
+html,
+body {
+    margin: 0;
+    overflow: hidden;
+}
+
+body {
+    background: var(--bg);
+    font-family: "Pixelify Sans", monospace;
+    font-size: calc(8px * var(--px));
+    color: var(--text);
+}
+
+/* ---- App layout ---- */
+.app {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+    overflow: hidden;
+}
+
+.tabs {
+    position: relative;
+    z-index: 1;
+    flex: none;
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: safe center;
+    gap: calc(var(--u) * 2);
+    margin: var(--frame-inset) var(--frame-inset) 0;
+    padding: calc(var(--u) * 2) calc(var(--u) * 3);
+    background: rgba(24, 20, 37, 0.88);
+    border-bottom: var(--u) solid var(--ink);
+    overflow-x: auto;
+}
+
+.tabs button {
+    flex: none;
+    white-space: nowrap;
+}
+
+.stage {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: calc(var(--u) * 4);
+    padding: calc(var(--u) * 4) var(--frame-inset) var(--frame-inset);
+}
+
+.pane {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.pane-left,
+.pane-right {
+    flex: none;
+    width: var(--pane-w);
+}
+
+.screen {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.screen>.panel {
+    margin-bottom: calc(var(--u) * 4);
+}
+
+@media (max-width: 900px) {
+    .stage {
+        flex-direction: column;
+    }
+
+    .pane-left,
+    .pane-right {
+        width: auto;
+        flex: 1;
+    }
+
+    .pane-right:empty {
+        display: none;
+    }
+}
+
+/* ---- Sprite ---- */
+.scene-sprite {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--bgpx) * var(--sprite-lift, -5));
+    width: calc(var(--bgpx) * 180);
+    transform: translateX(-50%);
+    image-rendering: pixelated;
+    animation: breathe 3s steps(1, end) infinite;
+}
+
+@keyframes breathe {
+
+    0%,
+    49% {
+        transform: translateX(-50%) translateY(0);
+    }
+
+    50%,
+    100% {
+        transform: translateX(-50%) translateY(calc(var(--bgpx) * -2));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scene-sprite {
+        animation: none;
+    }
+}
+
+/* ---- Panels ---- */
+.panel {
+    border: calc(8px * var(--px)) solid transparent;
+    border-image: url("../assets/ui/panel.png") 8 fill / calc(8px * var(--px)) / 0 stretch;
+    background: none;
+    border-radius: 0;
+    image-rendering: pixelated;
+}
+
+/* ---- Buttons ---- */
+button {
+    font: inherit;
+    color: var(--text);
+    cursor: pointer;
+    border: calc(3px * var(--px)) solid transparent;
+    border-image: url("../assets/ui/button_normal.png") 3 fill / calc(3px * var(--px)) / 0 stretch;
+    background: none;
+    border-radius: 0;
+    padding: calc(2px * var(--px)) calc(4px * var(--px));
+    box-shadow: none;
+    image-rendering: pixelated;
+}
+
+button:hover:not(:disabled) {
+    border-image-source: url("../assets/ui/button_hover.png");
+}
+
+button:active:not(:disabled) {
+    border-image-source: url("../assets/ui/button_pressed.png");
+    padding-top: calc(3px * var(--px));
+    padding-bottom: calc(1px * var(--px));
+    transform: none;
+}
+
+button:disabled {
+    border-image-source: url("../assets/ui/button_disabled.png");
+    color: var(--mute);
+    opacity: 1;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: var(--u) solid var(--accent);
+    outline-offset: var(--u);
+}
+
+/* ---- Tabs ---- */
+.tabs button {
+    border-image-source: url("../assets/ui/tab_normal.png");
+}
+
+.tabs button:hover:not(:disabled) {
+    border-image-source: url("../assets/ui/tab_hover.png");
+}
+
+.tabs button[aria-pressed="true"] {
+    border-image-source: url("../assets/ui/tab_selected.png");
+    color: var(--accent);
+    background: none;
+    box-shadow: none;
+}
+
+.bar {
+    box-sizing: border-box;
+    height: calc(12px * var(--px));
+    border: calc(2px * var(--px)) solid transparent;
+    border-image: url("../assets/ui/bar_frame.png") 2 fill / calc(2px * var(--px)) / 0 stretch;
+    background: none;
+    border-radius: 0;
+    padding: 0;
+    overflow: hidden;
+    image-rendering: pixelated;
+}
+
+.bar-fill {
+    height: 100%;
+    background: url("../assets/ui/fill_qi.png") repeat-x 0 0 / var(--u) 100%;
+    image-rendering: pixelated;
+}
+
+.hp-row .bar-fill {
+    background-image: url("../assets/ui/fill_hp_player.png");
+}
+
+.hp-row .bar-fill.hp-enemy {
+    background-image: url("../assets/ui/fill_hp_enemy.png");
+}
+
+.bar-fill.fill-spirit {
+    background-image: url("../assets/ui/fill_spirit.png");
+}
+
+.bar-fill.fill-progress {
+    background-image: url("../assets/ui/fill_progress.png");
+}
+
+/* ---- Scrollbars ---- */
+.pane,
+.battle-log,
+.tabs {
+    scrollbar-gutter: stable;
+}
+
+.pane::-webkit-scrollbar,
+.battle-log::-webkit-scrollbar,
+.tabs::-webkit-scrollbar {
+    width: calc(var(--u) * 5);
+    height: calc(var(--u) * 5);
+}
+
+.pane::-webkit-scrollbar-track,
+.battle-log::-webkit-scrollbar-track,
+.tabs::-webkit-scrollbar-track {
+    background: var(--deep);
+    border: var(--u) solid var(--ink);
+}
+
+.pane::-webkit-scrollbar-thumb,
+.battle-log::-webkit-scrollbar-thumb,
+.tabs::-webkit-scrollbar-thumb {
+    background: var(--edge);
+    border: var(--u) solid;
+    border-color: var(--mute) var(--ink) var(--ink) var(--mute);
+}
+
+.pane::-webkit-scrollbar-thumb:hover,
+.battle-log::-webkit-scrollbar-thumb:hover,
+.tabs::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+.pane::-webkit-scrollbar-button,
+.battle-log::-webkit-scrollbar-button,
+.tabs::-webkit-scrollbar-button {
+    display: none;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+
+    .pane,
+    .battle-log,
+    .tabs {
+        scrollbar-width: thin;
+        scrollbar-color: var(--edge) var(--deep);
+    }
+}

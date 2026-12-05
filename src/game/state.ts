@@ -6,8 +6,9 @@ import { emptyEquipment } from "./equipment";
 import { emptyExternalState } from "./externalTechniques";
 import { emptyRaidState } from "./raids";
 import { emptyExplorationState } from "./exploration";
+import { emptySectsState } from "./sects";
 
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 export function createInitialState(now: number, character: Character): GameState {
     return {
@@ -29,6 +30,7 @@ export function createInitialState(now: number, character: Character): GameState
             effects: [],
             raids: emptyRaidState(now),
             exploration: emptyExplorationState(now),
+            sects: emptySectsState(),
         },
         meta: { saveVersion: SAVE_VERSION, lastSimulatedAt: now, awakened: false },
     };

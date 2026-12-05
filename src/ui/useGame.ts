@@ -17,7 +17,18 @@ import {
 } from "../game/externalTechniques";
 import { BOSS_RAIDS } from "../game/definitions/raids";
 import { runRaid, unlockRaid, type RaidReport, type RaidTarget } from "../game/raids";
-import { answerNpc, explore, type ExploreReport } from "../game/exploration";
+import { answerSectInvite, answerNpc, explore, type ExploreReport } from "../game/exploration";
+import { SECTS } from "../game/definitions/sects";
+import {
+    acceptTask as acceptSectTask,
+    buyFromShop,
+    claimTask as claimSectTask,
+    discoverSects,
+    joinSect,
+    leaveSect,
+    recordSectProgress,
+    refreshSectTasks,
+} from "../game/sects";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -54,7 +65,9 @@ export function useGame() {
         const id = setInterval(() => {
             const current = stateRef.current;
             if (!current) return;
-            const { state: next } = simulate(current, Date.now());
+            const now = Date.now();
+            const { state: simulated } = simulate(current, now);
+            const next = refreshSectTasks(simulated, now, Math.floor(Math.random() * 2 ** 31));
             stateRef.current = next;
             setState(next);
         }, TICK_MS);
@@ -155,10 +168,12 @@ export function useGame() {
         const { state: caughtUp } = simulate(current, now);
         const outcome = runRaid(caughtUp, target, Math.floor(Math.random() * 2 ** 31));
         if (!outcome) return;
-        stateRef.current = outcome.state;
-        setState(outcome.state);
+        const won = outcome.report.kind === "generated" && outcome.report.result === "victory";
+        const committed = won ? recordSectProgress(outcome.state, "hunt") : outcome.state;
+        stateRef.current = committed;
+        setState(committed);
         setReport(outcome.report);
-        void saveGame(outcome.state);
+        void saveGame(committed);
     }, []);
 
     const dismissReport = useCallback(() => setReport(null), []);
@@ -175,10 +190,12 @@ export function useGame() {
         const { state: caughtUp } = simulate(current, now);
         const outcome = explore(caughtUp, now, Math.floor(Math.random() * 2 ** 31));
         if (!outcome) return;
-        stateRef.current = outcome.state;
-        setState(outcome.state);
+        let committed = recordSectProgress(outcome.state, "patrol");
+        if (outcome.report.fight?.result === "victory") committed = recordSectProgress(committed, "hunt");
+        stateRef.current = committed;
+        setState(committed);
         setExploreReport(outcome.report);
-        void saveGame(outcome.state);
+        void saveGame(committed);
     }, []);
 
     const answerStranger = useCallback((accept: boolean) => {
@@ -201,6 +218,72 @@ export function useGame() {
                 ...s,
                 player: { ...s.player, exploration: { ...s.player.exploration, readyAt: 0 } },
             })),
+        [applyAction],
+    );
+
+    const devLockRaids = useCallback(
+        () =>
+            applyAction((s) => ({
+                ...s,
+                player: {
+                    ...s.player,
+                    raids: { ...s.player.raids, unlocked: [], bounties: {} },
+                    exploration: { ...s.player.exploration, pending: null, meetings: {} },
+                },
+            })),
+        [applyAction],
+    );
+
+    const answerInvite = useCallback((accept: boolean) => {
+        const current = stateRef.current;
+        if (!current) return;
+        const { state: caughtUp } = simulate(current, Date.now());
+        const outcome = answerSectInvite(caughtUp, accept);
+        if (!outcome) return;
+        stateRef.current = outcome.state;
+        setState(outcome.state);
+        setExploreReport(outcome.report);
+        void saveGame(outcome.state);
+    }, []);
+
+    const join = useCallback(
+        (id: string) =>
+            applyAction((s, now) => joinSect(s, id, now, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+    const leave = useCallback(() => applyAction(leaveSect), [applyAction]);
+    const acceptTask = useCallback(
+        (id: string) => applyAction((s) => acceptSectTask(s, id)),
+        [applyAction],
+    );
+    const claimTask = useCallback(
+        (id: string) => applyAction((s) => claimSectTask(s, id)),
+        [applyAction],
+    );
+    const buy = useCallback((index: number) => applyAction((s) => buyFromShop(s, index)), [applyAction]);
+
+    const devKnowAllSects = useCallback(
+        () => applyAction((s) => discoverSects(s, SECTS.map((x) => x.id))),
+        [applyAction],
+    );
+    const devSectPoints = useCallback(
+        () =>
+            applyAction((s) => {
+                const m = s.player.sects.membership;
+                if (!m) return null;
+                const membership = { ...m, points: m.points + 500, earned: m.earned + 500 };
+                return { ...s, player: { ...s.player, sects: { ...s.player.sects, membership } } };
+            }),
+        [applyAction],
+    );
+    const devRefreshTasks = useCallback(
+        () =>
+            applyAction((s) => {
+                const m = s.player.sects.membership;
+                if (!m) return null;
+                const membership = { ...m, tasksRefreshedAt: 0 };
+                return { ...s, player: { ...s.player, sects: { ...s.player.sects, membership } } };
+            }),
         [applyAction],
     );
 
@@ -239,5 +322,15 @@ export function useGame() {
         answerStranger,
         dismissExploreReport,
         devResetExploreCooldown,
+        devLockRaids,
+        answerInvite,
+        join,
+        leave,
+        acceptTask,
+        claimTask,
+        buy,
+        devKnowAllSects,
+        devSectPoints,
+        devRefreshTasks,
     };
 }

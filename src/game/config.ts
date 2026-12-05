@@ -25,17 +25,22 @@ export const CONFIG = {
     masterySynergyThreshold: 20,    // Bonus starts above this mastery
     masterySynergyPerPoint: 0.0025, // +0.25% technique power per mastery point
     masterySynergyCap: 0.2,         // capped at +20%
-    battleHpFactor: 10,        // HP = Power x 10
-    battleAttackFactor: 1,     // Attack = Power x 1
-    battleDefenceFactor: 0.3,  // Defence = Power x 0.3
-    battleVarianceMin: 0.9,    // GDD 8.3: small random factor
+    battleHpFactor: 10,             // HP = Power x 10
+    battleAttackFactor: 1,          // Attack = Power x 1
+    battleDefenceFactor: 0.3,       // Defence = Power x 0.3
+    battleVarianceMin: 0.9,         // GDD 8.3: small random factor
     battleVarianceMax: 1.1,
     elementAdvantage: 1.25,
     elementDisadvantage: 0.8,
-    battleTurnLimit: 100,      // total turns (both sides) before a stalemate
-    raidAssumedBonus: 0.2,     // generated enemies assume this much arts/gear bonus
+    battleTurnLimit: 100,           // total turns (both sides) before a stalemate
+    raidAssumedBonus: 0.2,          // generated enemies assume this much arts/gear bonus
     raidRewardRealmMultiplier: 2,
     exploreCooldownSeconds: 60,
-    npcEncounterChance: 0.1, // chance an exploration turns into a boss-NPC meeting
-    epiphanyMinutes: 10,     // an epiphany grants this many minutes of Qi
+    npcEncounterChance: 0.1,        // chance an exploration turns into a boss-NPC meeting
+    epiphanyMinutes: 10,            // an epiphany grants this many minutes of Qi
+    sectTaskRefreshHours: 24,
+    sectBossTaskChance: 0.15,       // chance a refresh adds a special boss task
+    sectInviteChance: 0.06,         // exploring: a sect member invites you
+    sectDiscoveryChance: 0.03,      // exploring: you simply find a sect
+    mapDropChance: 0.04,            // a won ambush drops a region map
 } as const;

@@ -8,8 +8,9 @@ import { TechniquesScreen } from "./ui/TechniquesScreen";
 import { useGame } from "./ui/useGame";
 import { RaidsScreen } from "./ui/RaidsScreen";
 import { ExplorationScreen } from "./ui/ExplorationScreen";
+import { SectsScreen } from "./ui/SectsScreen";
 
-type Tab = "cultivation" | "techniques" | "arts" | "inventory" | "character" | "raids" | "explore";
+type Tab = "cultivation" | "techniques" | "arts" | "inventory" | "character" | "raids" | "explore" | "sects";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "cultivation", label: "Cultivation" },
@@ -17,6 +18,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "arts", label: "Combat Arts" },
   { id: "explore", label: "Explore" },
   { id: "raids", label: "Raids" },
+  { id: "sects", label: "Sects" },
   { id: "inventory", label: "Inventory" },
   { id: "character", label: "Character" },
 ];
@@ -87,10 +89,13 @@ export default function App() {
           report={game.exploreReport}
           onExplore={game.exploreNow}
           onAnswer={game.answerStranger}
+          onAnswerInvite={game.answerInvite}
           onDismiss={game.dismissExploreReport}
           onDevReset={game.devResetExploreCooldown}
+          onDevLock={game.devLockRaids}
         />
       )}
+      {tab === "sects" && <SectsScreen state={state} game={game} />}
       {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}
     </>
   );

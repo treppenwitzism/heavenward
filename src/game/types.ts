@@ -74,6 +74,7 @@ export interface PlayerState {
     effects: ActiveEffect[];
     raids: RaidState;
     exploration: ExplorationState;
+    sects: SectsState;
 }
 
 export interface MetaState {
@@ -87,9 +88,33 @@ export interface GameState {
     meta: MetaState;
 }
 
-export interface PendingEncounter {
-    kind: "npc";
-    bossId: string;
+export type PendingEncounter =
+    | { kind: "npc"; bossId: string }
+    | { kind: "sect"; sectId: string };
+
+export interface SectTask {
+    id: string;
+    kind: "deliver" | "hunt" | "patrol" | "boss";
+    target: number;      
+    progress: number;   
+    itemId?: string;    
+    bossId?: string;    
+    accepted: boolean;   
+    reward: number;    
+    claimed: boolean;
+}
+
+export interface SectMembership {
+    sectId: string;
+    points: number;          
+    earned: number;          
+    tasks: SectTask[];
+    tasksRefreshedAt: number;
+}
+
+export interface SectsState {
+    known: string[];                  
+    membership: SectMembership | null;
 }
 
 export interface ExplorationState {

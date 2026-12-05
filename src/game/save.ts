@@ -8,6 +8,7 @@ import { emptyEquipment } from "./equipment";
 import { emptyExternalState } from "./externalTechniques";
 import { emptyRaidState } from "./raids";
 import { emptyExplorationState } from "./exploration";
+import { emptySectsState } from "./sects";
 
 const SAVE_KEY = "idle-cultivation-save";
 
@@ -65,6 +66,7 @@ function migrate(saved: LegacySave | undefined): GameState | null {
             effects: saved.player.effects ?? [], // added in v8
             raids: { ...emptyRaidState(Date.now()), ...saved.player.raids }, // added in v8
             exploration: { ...emptyExplorationState(Date.now()), ...saved.player.exploration }, // added in v9
+            sects: { ...emptySectsState(), ...saved.player.sects }, // added in v10
         },
     };
 }

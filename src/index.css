@@ -110,3 +110,8 @@ body {
   opacity: 0.6;
   font-size: 0.85em;
 }
+
+.npc-quote {
+  font-style: italic;
+  color: #f5c542;
+}

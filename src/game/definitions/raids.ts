@@ -47,17 +47,17 @@ export const RAID_TYPE_NAMES: Record<RaidType, string> = {
 };
 
 export interface EnemyDialogue {
-  start?: string; 
-  at75?: string; 
+  start?: string;
+  at75?: string;
   at50?: string;
   at25?: string;
-  defeat?: string; 
+  defeat?: string;
 }
 
 export interface RaidEnemy {
-  name: string;   
+  name: string;
   title?: string;
-  power: number;  
+  power: number;
   element: ElementId | null;
   moves: string[];
   dialogue?: EnemyDialogue;
@@ -69,14 +69,30 @@ export interface RaidRound {
   recovery?: number;
 }
 
+export interface NpcMeeting {
+  dialogue: string;
+  accept: string;
+  decline: string;
+  acceptReply: string;
+  declineReply: string;
+  bounty: { id: string; amount: number }[];
+}
+
+export interface BossNpc {
+  name: string;
+  title: string;
+  meetings: NpcMeeting[];
+}
+
 export interface BossRaidDef {
   id: string;
   name: string;
   type: RaidType;
   minRealmId: string;
   story: { intro: string; victory: string; defeat: string };
-  rounds: RaidRound[]; 
-  rewards: { id: string; amount: number }[]; 
+  npc?: BossNpc;
+  rounds: RaidRound[];
+  rewards: { id: string; amount: number }[];
 }
 
 const enemy = (
@@ -105,6 +121,28 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
       intro: "PLACEHOLDER: A lone bandit chief holds the ridge pass.",
       victory: "PLACEHOLDER: The chief falls and the pass is free.",
       defeat: "PLACEHOLDER: You retreat, bloodied. The chief laughs.",
+    },
+    npc: {
+      name: "Old Bo",
+      title: "Ferryman",
+      meetings: [
+        {
+          dialogue: "PLACEHOLDER: The chief on Crimson Ridge took my boat and my son's wages. Someone has to stop him. I'll pay what I can.",
+          accept: "Hear him out",
+          decline: "Not my concern",
+          acceptReply: "PLACEHOLDER: He camps at the top of the pass. A fire cultivator, strong and proud. Be careful.",
+          declineReply: "PLACEHOLDER: The ferryman nods sadly and goes back to the river.",
+          bounty: [{ id: "spirit_stone", amount: 100 }, { id: "qi_pill", amount: 2 }],
+        },
+        {
+          dialogue: "PLACEHOLDER: You again. I've little left to offer, but the chief still has to be stopped.",
+          accept: "Tell me where",
+          decline: "Still no",
+          acceptReply: "PLACEHOLDER: The top of the ridge pass. You'll know him by the smoke.",
+          declineReply: "PLACEHOLDER: Old Bo shrugs. \"The river doesn't wait, and neither do I.\"",
+          bounty: [{ id: "spirit_stone", amount: 30 }],
+        },
+      ],
     },
     rounds: [
       {
@@ -136,6 +174,28 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
       intro: "PLACEHOLDER: A gang of thugs guards their boss's hideout.",
       victory: "PLACEHOLDER: The gang scatters when their boss falls.",
       defeat: "PLACEHOLDER: The thugs drag you out and dump you at the road.",
+    },
+    npc: {
+      name: "Peddler Mei",
+      title: "Travelling Merchant",
+      meetings: [
+        {
+          dialogue: "PLACEHOLDER: The Black Pine Gang robbed my caravan twice. Their boss sits in a hideout behind three layers of thugs. Break them and I'll make it worth your while.",
+          accept: "Where is the hideout?",
+          decline: "Find someone else",
+          acceptReply: "PLACEHOLDER: Past the old logging road. Three guards, then Han Wuji himself. He fights with earth techniques.",
+          declineReply: "PLACEHOLDER: Mei sighs and packs up her cart.",
+          bounty: [{ id: "spirit_stone", amount: 250 }, { id: "essence_earth", amount: 2 }],
+        },
+        {
+          dialogue: "PLACEHOLDER: Still thinking about the gang? My offer isn't what it was, but it's still an offer.",
+          accept: "Go on",
+          decline: "No thanks",
+          acceptReply: "PLACEHOLDER: The old logging road, past the three guards.",
+          declineReply: "PLACEHOLDER: Mei tips her hat and moves on.",
+          bounty: [{ id: "spirit_stone", amount: 80 }],
+        },
+      ],
     },
     rounds: [
       ...squad(3, "Thug", enemy("Black Pine Thug", 240, null, ["Rusty Cleave", "Dirty Kick"])),
@@ -169,6 +229,28 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
       intro: "PLACEHOLDER: An entire sect stands between you and its master.",
       victory: "PLACEHOLDER: The Hollow Moon Sect is broken.",
       defeat: "PLACEHOLDER: You are carried from the gates, barely alive.",
+    },
+    npc: {
+      name: "Shen Ao",
+      title: "Former Hollow Moon Disciple",
+      meetings: [
+        {
+          dialogue: "PLACEHOLDER: I fled the Hollow Moon Sect years ago. I know the way in, and I know its master can be killed. I can't do it myself.",
+          accept: "Tell me everything",
+          decline: "Not interested",
+          acceptReply: "PLACEHOLDER: Disciples first, then two elders, then the Sect Master. The gates are in the northern mountains.",
+          declineReply: "PLACEHOLDER: Shen Ao lowers his eyes and slips into the crowd.",
+          bounty: [{ id: "spirit_stone", amount: 1000 }, { id: "essence_yin", amount: 4 }],
+        },
+        {
+          dialogue: "PLACEHOLDER: You found me again. I've given what I had. All I can offer now is the way in.",
+          accept: "Then tell me",
+          decline: "Not today",
+          acceptReply: "PLACEHOLDER: The northern mountains. Don't go in unprepared.",
+          declineReply: "PLACEHOLDER: Shen Ao nods and vanishes into the crowd.",
+          bounty: [{ id: "spirit_stone", amount: 300 }],
+        },
+      ],
     },
     rounds: [
       ...squad(4, "Outer disciple", enemy("Hollow Moon Disciple", 700, "ice", ["Frost Palm", "Moonlit Step"])),

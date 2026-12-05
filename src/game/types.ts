@@ -53,6 +53,7 @@ export interface RaidState {
     unlocked: string[];
     cleared: string[];
     offerSeed: number;
+    bounties: Record<string, { id: string; amount: number }[]>;
 }
 
 export interface PlayerState {
@@ -72,6 +73,7 @@ export interface PlayerState {
     equipment: Record<EquipSlot, string | null>;
     effects: ActiveEffect[];
     raids: RaidState;
+    exploration: ExplorationState;
 }
 
 export interface MetaState {
@@ -83,4 +85,16 @@ export interface MetaState {
 export interface GameState {
     player: PlayerState;
     meta: MetaState;
+}
+
+export interface PendingEncounter {
+    kind: "npc";
+    bossId: string;
+}
+
+export interface ExplorationState {
+    seed: number;
+    readyAt: number;
+    pending: PendingEncounter | null;
+    meetings: Record<string, number>;
 }

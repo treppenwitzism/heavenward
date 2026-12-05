@@ -13,6 +13,7 @@ import {
 import type { GameState } from "../game/types";
 import { formatTime } from "./format";
 import { RaidReportPanel } from "./RaidReportPanel";
+import { itemDef } from "../game/definitions/items";
 
 interface Props {
   state: GameState;
@@ -82,6 +83,12 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
               {finalFoe.title ? `${finalFoe.name}, ${finalFoe.title}` : finalFoe.name}
             </p>
             <p>{boss.story.intro}</p>
+            {(raids.bounties[boss.id] ?? []).length > 0 && (
+              <p>
+                Bounty promised by {boss.npc?.name ?? "a stranger"}:{" "}
+                {raids.bounties[boss.id].map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}
+              </p>
+            )}
             {blocked ? (
               <p className="blocked">{blocked}</p>
             ) : (

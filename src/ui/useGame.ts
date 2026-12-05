@@ -17,6 +17,7 @@ import {
 } from "../game/externalTechniques";
 import { BOSS_RAIDS } from "../game/definitions/raids";
 import { runRaid, unlockRaid, type RaidReport, type RaidTarget } from "../game/raids";
+import { answerNpc, explore, type ExploreReport } from "../game/exploration";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -76,6 +77,8 @@ export function useGame() {
         };
     }, [ready]);
 
+    const [exploreReport, setExploreReport] = useState<ExploreReport | null>(null);
+
     const [report, setReport] = useState<RaidReport | null>(null);
 
     const dismissOfflineSummary = useCallback(() => setOfflineSummary(null), []);
@@ -87,6 +90,7 @@ export function useGame() {
         setState(fresh);
         setOfflineSummary(null);
         setReport(null);
+        setExploreReport(null);
     }, []);
 
     const applyAction = useCallback(
@@ -164,6 +168,42 @@ export function useGame() {
         [applyAction],
     );
 
+    const exploreNow = useCallback(() => {
+        const current = stateRef.current;
+        if (!current) return;
+        const now = Date.now();
+        const { state: caughtUp } = simulate(current, now);
+        const outcome = explore(caughtUp, now, Math.floor(Math.random() * 2 ** 31));
+        if (!outcome) return;
+        stateRef.current = outcome.state;
+        setState(outcome.state);
+        setExploreReport(outcome.report);
+        void saveGame(outcome.state);
+    }, []);
+
+    const answerStranger = useCallback((accept: boolean) => {
+        const current = stateRef.current;
+        if (!current) return;
+        const { state: caughtUp } = simulate(current, Date.now());
+        const outcome = answerNpc(caughtUp, accept);
+        if (!outcome) return;
+        stateRef.current = outcome.state;
+        setState(outcome.state);
+        setExploreReport(outcome.report);
+        void saveGame(outcome.state);
+    }, []);
+
+    const dismissExploreReport = useCallback(() => setExploreReport(null), []);
+
+    const devResetExploreCooldown = useCallback(
+        () =>
+            applyAction((s) => ({
+                ...s,
+                player: { ...s.player, exploration: { ...s.player.exploration, readyAt: 0 } },
+            })),
+        [applyAction],
+    );
+
     const awaken = useCallback(() => {
         const current = stateRef.current;
         if (!current) return;
@@ -194,5 +234,10 @@ export function useGame() {
         startRaid,
         dismissReport,
         devUnlockRaids,
+        exploreReport,
+        exploreNow,
+        answerStranger,
+        dismissExploreReport,
+        devResetExploreCooldown,
     };
 }

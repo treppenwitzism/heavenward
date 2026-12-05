@@ -35,4 +35,7 @@ export const CONFIG = {
     battleTurnLimit: 100,      // total turns (both sides) before a stalemate
     raidAssumedBonus: 0.2,     // generated enemies assume this much arts/gear bonus
     raidRewardRealmMultiplier: 2,
+    exploreCooldownSeconds: 60,
+    npcEncounterChance: 0.1, // chance an exploration turns into a boss-NPC meeting
+    epiphanyMinutes: 10,     // an epiphany grants this many minutes of Qi
 } as const;

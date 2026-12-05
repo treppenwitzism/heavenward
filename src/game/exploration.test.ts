@@ -1,0 +1,152 @@
+import { describe, expect, it } from "vitest";
+import { BOSS_RAIDS } from "./definitions/raids";
+import { answerNpc, currentEncounter, explore, exploreBlockedReason } from "./exploration";
+import { runRaid } from "./raids";
+import { createInitialState } from "./state";
+import { TEST_CHARACTER } from "./testing";
+import type { GameState } from "./types";
+
+const NOW = 1_000_000;
+const base = () => createInitialState(0, TEST_CHARACTER);
+const withSeed = (s: GameState, seed: number): GameState => ({
+  ...s,
+  player: { ...s.player, exploration: { ...s.player.exploration, seed } },
+});
+
+/** The first seed whose exploration turns into an NPC meeting. */
+function npcState(from: GameState = base()): GameState {
+  for (let seed = 1; seed < 2000; seed++) {
+    const out = explore(withSeed(from, seed), NOW, 1);
+    if (out?.state.player.exploration.pending) return out.state;
+  }
+  throw new Error("no NPC meeting found");
+}
+
+describe("explore", () => {
+  it("is repeatable for the same seed", () => {
+    const a = explore(withSeed(base(), 42), NOW, 7);
+    const b = explore(withSeed(base(), 42), NOW, 7);
+    expect(a).toEqual(b);
+  });
+
+  it("starts a cooldown and replaces the seed", () => {
+    const out = explore(withSeed(base(), 5), NOW, 99)!;
+    expect(out.state.player.exploration.readyAt).toBeGreaterThan(NOW);
+    expect(out.state.player.exploration.seed).toBe(99);
+    expect(exploreBlockedReason(out.state, NOW)).toContain("catching your breath");
+    expect(explore(out.state, NOW, 1)).toBeNull();
+  });
+
+  it("is available again once the cooldown ends", () => {
+    const out = explore(withSeed(base(), 5), NOW, 99)!;
+    const later = out.state.player.exploration.readyAt;
+    if (!out.state.player.exploration.pending) {
+      expect(exploreBlockedReason(out.state, later)).toBeNull();
+    }
+  });
+
+  it("produces every kind of event across many seeds", () => {
+    const kinds = new Set<string>();
+    for (let seed = 1; seed <= 1500; seed++) {
+      kinds.add(explore(withSeed(base(), seed), NOW, 1)!.report.kind);
+    }
+    for (const k of ["enemy", "resource", "treasure", "epiphany", "inheritance", "quiet", "npc"]) {
+      expect(kinds.has(k)).toBe(true);
+    }
+  });
+
+  it("gives enemy encounters a replayable fight", () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const out = explore(withSeed(base(), seed), NOW, 1)!;
+      if (out.report.kind === "enemy") {
+        expect(out.report.fight?.events.length).toBeGreaterThan(0);
+        return;
+      }
+    }
+    throw new Error("no enemy encounter found");
+  });
+});
+
+describe("boss NPC", () => {
+  it("waits for an answer and blocks further exploring", () => {
+    const s = npcState();
+    expect(currentEncounter(s)).not.toBeNull();
+    expect(exploreBlockedReason(s, NOW * 10)).toContain("waiting");
+  });
+
+  it("never appears once every boss is known", () => {
+    const known = base();
+    const all: GameState = {
+      ...known,
+      player: {
+        ...known.player,
+        raids: { ...known.player.raids, unlocked: BOSS_RAIDS.map((b) => b.id) },
+      },
+    };
+    for (let seed = 1; seed <= 500; seed++) {
+      expect(explore(withSeed(all, seed), NOW, 1)!.state.player.exploration.pending).toBeNull();
+    }
+  });
+
+  it("accepting unlocks the raid and saves the bounty", () => {
+    const s = npcState();
+    const bossId = s.player.exploration.pending!.bossId;
+    const { bounty } = currentEncounter(s)!.meeting;
+    const out = answerNpc(s, true)!;
+    expect(out.state.player.raids.unlocked).toContain(bossId);
+    expect(out.state.player.raids.bounties[bossId]).toEqual(bounty);
+    expect(out.state.player.exploration.pending).toBeNull();
+  });
+
+  it("declining unlocks nothing, and the next meeting is different and pays less", () => {
+    const s = npcState();
+    const bossId = s.player.exploration.pending!.bossId;
+    const first = currentEncounter(s)!.meeting;
+    const declined = answerNpc(s, false)!.state;
+    expect(declined.player.raids.unlocked).not.toContain(bossId);
+    expect(declined.player.exploration.meetings[bossId]).toBe(1);
+
+    const again: GameState = {
+      ...declined,
+      player: {
+        ...declined.player,
+        exploration: { ...declined.player.exploration, pending: { kind: "npc", bossId } },
+      },
+    };
+    const second = currentEncounter(again)!.meeting;
+    expect(second.dialogue).not.toBe(first.dialogue);
+    const total = (m: typeof first) => m.bounty.reduce((sum, r) => sum + r.amount, 0);
+    expect(total(second)).toBeLessThan(total(first));
+  });
+
+  it("pays the bounty on top of the raid rewards, once", () => {
+    const s = base();
+    const strong: GameState = {
+      ...s,
+      player: {
+        ...s.player,
+        realmIndex: 1,
+        raids: {
+          ...s.player.raids,
+          unlocked: ["crimson_ridge_chief"],
+          bounties: { crimson_ridge_chief: [{ id: "spirit_stone", amount: 7 }] },
+        },
+      },
+    };
+    const { state, report } = runRaid(strong, { kind: "boss", id: "crimson_ridge_chief" }, 5)!;
+    expect(report.result).toBe("victory");
+    expect(report.rewards).toContainEqual({ id: "spirit_stone", amount: 7 });
+    expect(state.player.raids.bounties.crimson_ridge_chief).toBeUndefined();
+  });
+});
+
+describe("NPC catalogue", () => {
+  it("has a cheaper bounty on every later meeting", () => {
+    for (const boss of BOSS_RAIDS) {
+      const m = boss.npc?.meetings;
+      if (!m || m.length < 2) continue;
+      const total = (x: (typeof m)[number]) => x.bounty.reduce((sum, r) => sum + r.amount, 0);
+      for (let i = 1; i < m.length; i++) expect(total(m[i])).toBeLessThan(total(m[i - 1]));
+    }
+  });
+});

@@ -42,7 +42,7 @@ export interface RaidReport {
 }
 
 export function emptyRaidState(seed: number): RaidState {
-  return { unlocked: [], cleared: [], offerSeed: seed | 0 };
+  return { unlocked: [], cleared: [], offerSeed: seed | 0, bounties: {} };
 }
 
 // ---- Generated raids ----
@@ -71,7 +71,7 @@ export function offerEnemy(state: GameState, offer: RaidOffer): RaidEnemy {
   };
 }
 
-function rollDrops(state: GameState, tier: TierDef, foe: RaidEnemy, rng: Rng): ItemAmount[] {
+export function rollDrops(state: GameState, tier: TierDef, foe: RaidEnemy, rng: Rng): ItemAmount[] {
   const realmScale = CONFIG.raidRewardRealmMultiplier ** state.player.realmIndex;
   const drops: ItemAmount[] = [
     { id: SPIRIT_STONE, amount: Math.round(5 * tier.rewardScale * realmScale) },
@@ -248,7 +248,7 @@ export function runRaid(
 
   let rewards: ItemAmount[] = [];
   if (victory) {
-    if (boss) rewards = boss.rewards;
+    if (boss) rewards = [...boss.rewards, ...(state.player.raids.bounties[boss.id] ?? [])];
     else if (tier) rewards = rollDrops(state, tier, rounds[0].enemy, rng);
   }
 
@@ -259,6 +259,9 @@ export function runRaid(
   if (boss && victory) {
     raids.unlocked = raids.unlocked.filter((id) => id !== boss.id);
     raids.cleared = [...raids.cleared, boss.id];
+    raids.bounties = Object.fromEntries(
+      Object.entries(raids.bounties).filter(([id]) => id !== boss.id),
+    );
   }
   next = { ...next, player: { ...next.player, raids } };
 

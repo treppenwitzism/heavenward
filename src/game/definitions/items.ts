@@ -58,7 +58,7 @@ export const ITEMS: readonly ItemDef[] = [
         id: SPIRIT_STONE,
         name: "Spirit Stone",
         category: "currency",
-        description: "Crystallize Qi. The common currency of the cultivation world.",
+        description: "Crystallized Qi. The common currency of the cultivation world.",
     },
     {
         id: SPIRIT_HERB,
@@ -81,7 +81,7 @@ export const ITEMS: readonly ItemDef[] = [
         description: "Restores 10 Spirit.",
         use: { kind: "spirit", amount: 10 },
     },
-    
+
     gear("iron_sword", "Iron Sword", "weapon", 0.06, "qi_refining", "A plain blade of tempered iron."),
     gear("spirit_iron_saber", "Spirit Iron Saber", "weapon", 0.12, "foundation", "Iron veined with spirit ore."),
     gear("azure_pillar_spear", "Azure Pillar Spear", "weapon", 0.2, "core_formation", "A spear that hums with river Qi."),

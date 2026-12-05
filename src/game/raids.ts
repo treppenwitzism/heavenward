@@ -1,4 +1,4 @@
-import { maxHp, simulateBattle, type BattleResult, type Combatant } from "./battle";
+import { maxHp, simulateBattle, type BattleEvent, type BattleResult, type Combatant } from "./battle";
 import { CONFIG } from "./config";
 import type { InjurySeverity } from "./definitions/effects";
 import { externalTechniqueDef } from "./definitions/externalTechniques";
@@ -22,6 +22,7 @@ import { powerLevel, realmPower } from "./power";
 import { createRng, type Rng } from "./rng";
 import type { GameState, RaidState } from "./types";
 
+
 export type RaidTarget =
   | { kind: "generated"; tier: RaidTier }
   | { kind: "boss"; id: string };
@@ -32,7 +33,8 @@ export interface RaidReport {
   result: "victory" | "defeat" | "stalemate";
   roundsCleared: number;
   totalRounds: number;
-  log: string[];
+  events: BattleEvent[];
+  seed: number;
   rewards: ItemAmount[];
   injury: InjurySeverity | null;
   intro: string | null;
@@ -105,7 +107,7 @@ export function raidBlockedReason(state: GameState, target: RaidTarget): string 
 }
 
 export function unlockRaid(state: GameState, id: string): GameState | null {
-  bossRaidDef(id); 
+  bossRaidDef(id);
   const { raids } = state.player;
   if (raids.unlocked.includes(id) || raids.cleared.includes(id)) return null;
   return {
@@ -136,6 +138,7 @@ function enemyCombatant(foe: RaidEnemy): Combatant {
     power: foe.power,
     element: foe.element,
     moves: foe.moves.map((name) => ({ name, element: foe.element })),
+    dialogue: foe.dialogue,
   };
 }
 
@@ -150,7 +153,7 @@ export function injurySeverity(fight: BattleResult): InjurySeverity {
 export interface RoundsOutcome {
   result: "victory" | "defeat" | "stalemate";
   roundsCleared: number;
-  log: string[];
+  events: BattleEvent[];
   injury: InjurySeverity | null;
 }
 
@@ -159,32 +162,51 @@ export function runRounds(state: GameState, rounds: RaidRound[], rng: Rng): Roun
   const hpMax = maxHp(player.power);
   let hp = hpMax;
   let cleared = 0;
-  const log: string[] = [];
+  const events: BattleEvent[] = [];
 
   for (const [index, round] of rounds.entries()) {
+    const foe = enemyCombatant(round.enemy);
+    const foeHpMax = maxHp(foe.power);
+    const marker = (kind: "round" | "recovery", text: string): BattleEvent => ({
+      kind,
+      text,
+      playerHp: hp,
+      playerHpMax: hpMax,
+      enemyName: foe.name,
+      enemyHp: foeHpMax,
+      enemyHpMax: foeHpMax,
+    });
+
     if (round.recovery) {
       hp = Math.min(hpMax, hp + hpMax * round.recovery);
-      log.push(`You catch your breath and recover (${Math.round(hp)}/${Math.round(hpMax)} HP).`);
-    }
-    if (rounds.length > 1) {
-      log.push(`— Round ${index + 1} of ${rounds.length}: ${round.label} —`);
+      events.push(marker("recovery", "You catch your breath and recover some strength."));
     }
 
-    const fight = simulateBattle(player, enemyCombatant(round.enemy), rng, hp);
-    log.push(...fight.log);
+    const foeLabel = round.enemy.title ? `${foe.name}, ${round.enemy.title}` : foe.name;
+    events.push(
+      marker(
+        "round",
+        rounds.length > 1
+          ? `Round ${index + 1} of ${rounds.length}: ${round.label}`
+          : `You face ${foeLabel}.`,
+      ),
+    );
+
+    const fight = simulateBattle(player, foe, rng, hp);
+    events.push(...fight.events);
 
     if (fight.winner !== "player") {
       return {
         result: fight.winner === "enemy" ? "defeat" : "stalemate",
         roundsCleared: cleared,
-        log,
+        events,
         injury: injurySeverity(fight),
       };
     }
     hp = fight.playerHpLeft;
     cleared++;
   }
-  return { result: "victory", roundsCleared: cleared, log, injury: null };
+  return { result: "victory", roundsCleared: cleared, events, injury: null };
 }
 
 interface ResolvedRaid {
@@ -248,7 +270,8 @@ export function runRaid(
       result: outcome.result,
       roundsCleared: outcome.roundsCleared,
       totalRounds: rounds.length,
-      log: outcome.log,
+      events: outcome.events,
+      seed: state.player.raids.offerSeed,
       rewards,
       injury: outcome.injury,
       intro: boss ? boss.story.intro : null,

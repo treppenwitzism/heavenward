@@ -46,11 +46,21 @@ export const RAID_TYPE_NAMES: Record<RaidType, string> = {
   sect: "Sect",
 };
 
+export interface EnemyDialogue {
+  start?: string; 
+  at75?: string; 
+  at50?: string;
+  at25?: string;
+  defeat?: string; 
+}
+
 export interface RaidEnemy {
-  name: string;
-  power: number; // fixed, not scaled
+  name: string;   
+  title?: string;
+  power: number;  
   element: ElementId | null;
   moves: string[];
+  dialogue?: EnemyDialogue;
 }
 
 export interface RaidRound {
@@ -65,7 +75,7 @@ export interface BossRaidDef {
   type: RaidType;
   minRealmId: string;
   story: { intro: string; victory: string; defeat: string };
-  rounds: RaidRound[];
+  rounds: RaidRound[]; 
   rewards: { id: string; amount: number }[]; 
 }
 
@@ -74,7 +84,8 @@ const enemy = (
   power: number,
   element: ElementId | null,
   moves: string[],
-): RaidEnemy => ({ name, power, element, moves });
+  extra: Pick<RaidEnemy, "title" | "dialogue"> = {},
+): RaidEnemy => ({ name, power, element, moves, ...extra });
 
 const squad = (count: number, label: string, foe: RaidEnemy): RaidRound[] =>
   Array.from({ length: count }, (_, i) => ({ label: `${label} ${i + 1}`, enemy: foe }));
@@ -98,7 +109,16 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
     rounds: [
       {
         label: "The Chief",
-        enemy: enemy("Crimson Ridge Chief", 330, "fire", ["Blazing Cleaver", "Smoke Feint"]),
+        enemy: enemy("Gao Tianlei", 330, "fire", ["Blazing Cleaver", "Smoke Feint"], {
+          title: "Crimson Ridge Chief",
+          dialogue: {
+            start: "PLACEHOLDER: Another fool wandering into my pass.",
+            at75: "PLACEHOLDER: Not bad. You've got some skill.",
+            at50: "PLACEHOLDER: Enough games. I'll show you real fire!",
+            at25: "PLACEHOLDER: Impossible... I won't fall to a nobody!",
+            defeat: "PLACEHOLDER: The ridge... is yours...",
+          },
+        }),
       },
     ],
     rewards: [
@@ -122,7 +142,16 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
       {
         label: "Gang Boss",
         recovery: 0.25,
-        enemy: enemy("Black Pine Boss", 420, "earth", ["Boulder Fist", "Stone Skin Slam"]),
+        enemy: enemy("Han Wuji", 420, "earth", ["Boulder Fist", "Stone Skin Slam"], {
+          title: "Black Pine Boss",
+          dialogue: {
+            start: "PLACEHOLDER: You cut through my boys? Then you answer to me.",
+            at75: "PLACEHOLDER: Hah! A scratch.",
+            at50: "PLACEHOLDER: Alright. No more holding back.",
+            at25: "PLACEHOLDER: Stay down already!",
+            defeat: "PLACEHOLDER: The pines... will remember this...",
+          },
+        }),
       },
     ],
     rewards: [
@@ -147,14 +176,32 @@ export const BOSS_RAIDS: readonly BossRaidDef[] = [
         squad(3, "Inner disciple", enemy("Hollow Moon Inner Disciple", 1000, "ice", ["Frost Blade", "Moon Veil"])),
         0.5,
       ),
-      ...withRecovery(
-        squad(2, "Elder", enemy("Hollow Moon Elder", 1400, "yin", ["Shadow Seal", "Waning Moon Strike"])),
-        0.5,
-      ),
+      {
+        label: "First Elder",
+        recovery: 0.5,
+        enemy: enemy("Liu Qingshan", 1400, "yin", ["Shadow Seal", "Waning Moon Strike"], {
+          title: "Hollow Moon Elder",
+        }),
+      },
+      {
+        label: "Second Elder",
+        enemy: enemy("Mo Hanyue", 1400, "yin", ["Shadow Seal", "Waning Moon Strike"], {
+          title: "Hollow Moon Elder",
+        }),
+      },
       {
         label: "Sect Master",
         recovery: 0.5,
-        enemy: enemy("Hollow Moon Sect Master", 2000, "yin", ["Eclipse", "Hollow Moon Descent"]),
+        enemy: enemy("Xuan Yueqing", 2000, "yin", ["Eclipse", "Hollow Moon Descent"], {
+          title: "Hollow Moon Sect Master",
+          dialogue: {
+            start: "PLACEHOLDER: So you walked through my whole sect to reach me.",
+            at75: "PLACEHOLDER: Impressive. Few get this far.",
+            at50: "PLACEHOLDER: The moon does not wane for you.",
+            at25: "PLACEHOLDER: No... not like this!",
+            defeat: "PLACEHOLDER: Let the moon... close its eye.",
+          },
+        }),
       },
     ],
     rewards: [

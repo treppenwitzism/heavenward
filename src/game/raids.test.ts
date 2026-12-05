@@ -74,7 +74,8 @@ describe("runRounds", () => {
     expect(outcome.result).toBe("victory");
     expect(outcome.roundsCleared).toBe(2);
     expect(outcome.injury).toBeNull();
-    expect(outcome.log.some((line) => line.includes("recover"))).toBe(true);
+    expect(outcome.events.some((e) => e.kind === "recovery")).toBe(true);
+    expect(outcome.events.filter((e) => e.kind === "round")).toHaveLength(2);
   });
 
   it("loses badly against an overwhelming enemy, with a severe injury", () => {
@@ -123,6 +124,22 @@ describe("boss raids", () => {
     expect(itemCount(result.state, "beast_hide_armor")).toBe(1);
     expect(currentInjury(result.state.player.effects)).toBeUndefined();
     expect(raidBlockedReason(result.state, chief)).toBe("Already cleared");
+  });
+
+  it("play the named boss's dialogue", () => {
+    const unlocked = unlockRaid(strong(), "crimson_ridge_chief")!;
+    const { report } = runRaid(unlocked, chief, 99)!;
+    const spoken = report.events.filter((e) => e.kind === "dialogue");
+    expect(spoken.length).toBeGreaterThan(0);
+    expect(spoken.every((e) => e.speaker === "Gao Tianlei")).toBe(true);
+  });
+
+  it("ends every raid with a named final opponent", () => {
+    for (const raid of BOSS_RAIDS) {
+      const boss = raid.rounds[raid.rounds.length - 1].enemy;
+      expect(boss.name.length).toBeGreaterThan(0);
+      expect(boss.title).toBeDefined();
+    }
   });
 });
 

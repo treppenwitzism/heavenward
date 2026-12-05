@@ -1,6 +1,5 @@
 import { effectDef } from "../game/definitions/effects";
 import { ELEMENTS } from "../game/definitions/innate";
-import { itemDef } from "../game/definitions/items";
 import { BOSS_RAIDS, RAID_TIERS, RAID_TYPE_NAMES } from "../game/definitions/raids";
 import { currentInjury } from "../game/effects";
 import { powerLevel } from "../game/power";
@@ -13,6 +12,7 @@ import {
 } from "../game/raids";
 import type { GameState } from "../game/types";
 import { formatTime } from "./format";
+import { RaidReportPanel } from "./RaidReportPanel";
 
 interface Props {
   state: GameState;
@@ -34,28 +34,7 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
   return (
     <main className="screen">
       {report && (
-        <section className="panel">
-          <h2>
-            {report.title} — {report.result}
-          </h2>
-          {report.intro && <p>{report.intro}</p>}
-          <p>
-            Rounds cleared: {report.roundsCleared} / {report.totalRounds}
-          </p>
-          {report.rewards.length > 0 && (
-            <p>
-              Rewards:{" "}
-              {report.rewards.map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}
-            </p>
-          )}
-          {report.injury && <p className="blocked">You were injured ({report.injury}).</p>}
-          {report.ending && <p>{report.ending}</p>}
-          <details>
-            <summary>Battle log ({report.log.length} lines)</summary>
-            <pre className="log">{report.log.join("\n")}</pre>
-          </details>
-          <button onClick={onDismissReport}>Close</button>
-        </section>
+        <RaidReportPanel key={report.seed} report={report} onClose={onDismissReport} />
       )}
 
       <section className="panel">
@@ -97,6 +76,10 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
               {RAID_TYPE_NAMES[boss.type]} raid · {boss.rounds.length} round
               {boss.rounds.length === 1 ? "" : "s"} · boss power{" "}
               {Math.round(finalFoe.power).toLocaleString()}
+            </p>
+            <p>
+              Final opponent:{" "}
+              {finalFoe.title ? `${finalFoe.name}, ${finalFoe.title}` : finalFoe.name}
             </p>
             <p>{boss.story.intro}</p>
             {blocked ? (

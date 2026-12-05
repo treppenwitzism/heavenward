@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { elementModifier, maxHp, simulateBattle, type Combatant } from "./battle";
 import { createRng } from "./rng";
+import { elementModifier, maxHp, simulateBattle, type BattleResult, type Combatant } from "./battle";
 
 const fighter = (name: string, power: number, element: Combatant["element"] = null): Combatant => ({
   name,
@@ -49,6 +49,48 @@ describe("simulateBattle", () => {
 
   it("mentions element advantage in the log", () => {
     const result = simulateBattle(fighter("You", 100, "wood"), fighter("Foe", 100, "earth"), createRng(1));
-    expect(result.log[0]).toContain("element advantage");
+    const firstAttack = result.events.find((e) => e.kind === "attack");
+    expect(firstAttack?.text).toContain("element advantage");
+  });
+
+  it("records both HP values with every event", () => {
+    const result = simulateBattle(fighter("You", 100), fighter("Foe", 100), createRng(3));
+    for (const e of result.events) {
+      expect(e.playerHp).toBeGreaterThanOrEqual(0);
+      expect(e.playerHp).toBeLessThanOrEqual(e.playerHpMax);
+      expect(e.enemyHp).toBeGreaterThanOrEqual(0);
+      expect(e.enemyHp).toBeLessThanOrEqual(e.enemyHpMax);
+    }
+    expect(result.events[result.events.length - 1].kind).toBe("result");
+  });
+
+});
+
+describe("boss dialogue", () => {
+  const dialogue = { start: "S", at75: "75", at50: "50", at25: "25", defeat: "D" };
+  const boss: Combatant = { ...fighter("Boss", 100), dialogue };
+  const lines = (r: BattleResult) =>
+    r.events.filter((e) => e.kind === "dialogue").map((e) => e.text);
+
+  it("speaks at the start, at 75%, 50%, 25% and on defeat", () => {
+    const result = simulateBattle(fighter("You", 200), boss, createRng(1));
+    expect(lines(result)).toEqual(["S", "75", "50", "25", "D"]);
+  });
+
+  it("skips thresholds when one blow kills", () => {
+    const result = simulateBattle(fighter("You", 1000), { ...boss, power: 10 }, createRng(1));
+    expect(lines(result)).toEqual(["S", "D"]);
+  });
+
+  it("does not speak the defeat line when the boss wins", () => {
+    const result = simulateBattle(fighter("You", 100), { ...boss, power: 200 }, createRng(1));
+    expect(lines(result)[0]).toBe("S");
+    expect(lines(result)).not.toContain("D");
+  });
+
+  it("attributes lines to the speaker", () => {
+    const result = simulateBattle(fighter("You", 200), boss, createRng(1));
+    const first = result.events.find((e) => e.kind === "dialogue");
+    expect(first?.speaker).toBe("Boss");
   });
 });

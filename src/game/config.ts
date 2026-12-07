@@ -43,4 +43,10 @@ export const CONFIG = {
     sectInviteChance: 0.06,         // exploring: a sect member invites you
     sectDiscoveryChance: 0.03,      // exploring: you simply find a sect
     mapDropChance: 0.04,            // a won ambush drops a region map
+    battleBasicMultiplier: 1,       // damage multiplier of a plain attack
+    battleArtMultiplier: 1.6,       // damage multiplier of a martial art, before its own power bonus
+    battleArtCooldown: 3,           // turns before the same art can be used again
+    fleeBaseChance: 0.5,            // times (your Power / enemy Power)
+    fleeMinChance: 0.15,
+    fleeMaxChance: 0.9,
 } as const;

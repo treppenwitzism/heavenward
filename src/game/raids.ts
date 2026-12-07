@@ -209,7 +209,7 @@ export function runRounds(state: GameState, rounds: RaidRound[], rng: Rng): Roun
   return { result: "victory", roundsCleared: cleared, events, injury: null };
 }
 
-interface ResolvedRaid {
+export interface ResolvedRaid {
   title: string;
   kind: RaidReport["kind"];
   rounds: RaidRound[];
@@ -217,7 +217,7 @@ interface ResolvedRaid {
   tier: TierDef | null;
 }
 
-function resolveRaid(state: GameState, target: RaidTarget): ResolvedRaid {
+export function resolveRaid(state: GameState, target: RaidTarget): ResolvedRaid {
   if (target.kind === "boss") {
     const boss = bossRaidDef(target.id);
     return { title: boss.name, kind: boss.type, rounds: boss.rounds, boss, tier: null };

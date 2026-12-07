@@ -6,6 +6,7 @@ import type {
 } from "./definitions/innate";
 
 import type { EquipSlot } from "./definitions/items";
+import type { BattleState } from "./combat";
 
 export interface SpiritualRoot {
     gradeId: RootGradeId;
@@ -75,6 +76,7 @@ export interface PlayerState {
     raids: RaidState;
     exploration: ExplorationState;
     sects: SectsState;
+    battle: BattleState | null; 
 }
 
 export interface MetaState {
@@ -95,25 +97,25 @@ export type PendingEncounter =
 export interface SectTask {
     id: string;
     kind: "deliver" | "hunt" | "patrol" | "boss";
-    target: number;      
-    progress: number;   
-    itemId?: string;    
-    bossId?: string;    
-    accepted: boolean;   
-    reward: number;    
+    target: number;
+    progress: number;
+    itemId?: string;
+    bossId?: string;
+    accepted: boolean;
+    reward: number;
     claimed: boolean;
 }
 
 export interface SectMembership {
     sectId: string;
-    points: number;          
-    earned: number;          
+    points: number;
+    earned: number;
     tasks: SectTask[];
     tasksRefreshedAt: number;
 }
 
 export interface SectsState {
-    known: string[];                  
+    known: string[];
     membership: SectMembership | null;
 }
 

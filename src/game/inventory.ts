@@ -43,6 +43,7 @@ export function grantStarterKit(state: GameState): GameState {
         ...ELEMENT_IDS.map((element) => ({ id: essenceId(element), amount: 5 })),
         { id: "qi_pill", amount: 5 },
         { id: "calming_incense", amount: 5 },
+        { id: "mending_pill", amount: 5 },
         ...ITEMS.filter((item) => item.equip).map((item) => ({ id: item.id, amount: 1 })),
     ]);
 }

@@ -23,6 +23,7 @@ export interface ItemDef {
     description: string;
     use?: ConsumableUse;
     equip?: { slot: EquipSlot; powerBonus: number; minRealmId: string };
+    battleUse?: { kind: "heal"; fraction: number };
 }
 
 export const SPIRIT_STONE = "spirit_stone";
@@ -80,6 +81,13 @@ export const ITEMS: readonly ItemDef[] = [
         category: "consumable",
         description: "Restores 10 Spirit.",
         use: { kind: "spirit", amount: 10 },
+    },
+    {
+        id: "mending_pill",
+        name: "Mending Pill",
+        category: "consumable",
+        description: "Restores 35% of your HP during a fight.",
+        battleUse: { kind: "heal", fraction: 0.35 },
     },
 
     gear("iron_sword", "Iron Sword", "weapon", 0.06, "qi_refining", "A plain blade of tempered iron."),

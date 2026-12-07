@@ -318,3 +318,92 @@ button:focus-visible {
     align-items: center;
     gap: calc(var(--u) * 2);
 }
+
+/* ---- Battle ---- */
+.battle {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 4);
+    padding: calc(var(--u) * 4) var(--frame-inset) var(--frame-inset);
+    background: rgba(24, 20, 37, 0.95);
+}
+
+.battle-field {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    background: var(--deep);
+    border: var(--u) solid var(--ink);
+    box-shadow: 0 0 0 var(--u) var(--edge);
+}
+
+.battle-card {
+    position: absolute;
+    min-width: min(22rem, 40%);
+    padding: calc(var(--u) * 3);
+    background: var(--panel);
+    border: var(--u) solid var(--ink);
+}
+
+.battle-card-enemy {
+    top: calc(var(--u) * 4);
+    left: calc(var(--u) * 4);
+}
+
+.battle-card-player {
+    right: calc(var(--u) * 4);
+    bottom: calc(var(--u) * 4);
+}
+
+/* Placeholders for the sprites. */
+.battle-sprite {
+    position: absolute;
+    width: calc(32px * var(--px) * 3);
+    aspect-ratio: 1;
+    border: var(--u) dashed var(--edge);
+}
+
+.battle-sprite-enemy {
+    top: 12%;
+    right: 12%;
+}
+
+.battle-sprite-player {
+    bottom: 6%;
+    left: 12%;
+}
+
+.battle-bottom {
+    flex: none;
+    display: grid;
+    grid-template-columns: 1fr minmax(16rem, 34%);
+    gap: calc(var(--u) * 4);
+    height: min(16rem, 38vh);
+}
+
+.battle-text,
+.battle-menu {
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.battle-text {
+    cursor: pointer;
+}
+
+.battle-commands {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: calc(var(--u) * 2);
+}
+
+@media (max-width: 900px) {
+    .battle-bottom {
+        grid-template-columns: 1fr;
+        height: auto;
+        max-height: 50vh;
+    }
+}

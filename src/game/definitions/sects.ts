@@ -31,7 +31,7 @@ export const SECT_RANKS: readonly SectRankDef[] = [
 export interface SectRequirements {
   minRealmId?: string;
   element?: { id: ElementId; mastery: number };
-  weapon?: WeaponId; 
+  weapon?: WeaponId;
 }
 
 export interface SectEnvoy {
@@ -47,7 +47,7 @@ export interface SectEnvoy {
 export interface SectShopEntry {
   itemId: string;
   amount: number;
-  cost: number;   
+  cost: number;
   minRank: number;
 }
 
@@ -58,8 +58,8 @@ export interface SectDef {
   description: string;
   startsKnown: boolean;
   requirements: SectRequirements;
-  envoy?: SectEnvoy;   
-  bossTasks: string[];  
+  envoy?: SectEnvoy;
+  bossTasks: string[];
   shop: SectShopEntry[];
 }
 
@@ -67,6 +67,7 @@ const commonShop: SectShopEntry[] = [
   { itemId: "qi_pill", amount: 1, cost: 40, minRank: 0 },
   { itemId: "calming_incense", amount: 1, cost: 60, minRank: 0 },
   { itemId: "spirit_herb", amount: 10, cost: 30, minRank: 0 },
+  { itemId: "mending_pill", amount: 1, cost: 50, minRank: 0 },
 ];
 
 export const SECTS: readonly SectDef[] = [

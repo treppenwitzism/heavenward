@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BOSS_RAIDS } from "./definitions/raids";
 import { itemDef } from "./definitions/items";
-import { SECT_RANKS, SECTS } from "./definitions/sects";
+import { SECT_RANKS, SECTS, sectDef } from "./definitions/sects";
 import { addItems, itemCount } from "./inventory";
 import {
   acceptTask,
@@ -165,7 +165,8 @@ describe("shop", () => {
 
   it("gates items behind rank", () => {
     const s = patch(joined(), { points: 500, earned: 100 });
-    const index = 3; // the rank-1 essence
+    const index = sectDef("azure_cloud_pavilion").shop.findIndex((e) => e.minRank > 0);
+    expect(index).toBeGreaterThanOrEqual(0);
     expect(shopBlockedReason(s, index)).toContain("Requires");
     expect(shopBlockedReason(patch(s, { earned: 300 }), index)).toBeNull();
   });

@@ -29,6 +29,7 @@ import {
     recordSectProgress,
     refreshSectTasks,
 } from "../game/sects";
+import { battleAction, dismissBattle, startBattle, type BattleAction } from "../game/combat";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -287,6 +288,14 @@ export function useGame() {
         [applyAction],
     );
 
+    const beginBattle = useCallback(
+        (target: RaidTarget) =>
+            applyAction((s) => startBattle(s, target, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+    const act = useCallback((action: BattleAction) => applyAction((s) => battleAction(s, action)), [applyAction]);
+    const leaveBattle = useCallback(() => applyAction(dismissBattle), [applyAction]);
+
     const awaken = useCallback(() => {
         const current = stateRef.current;
         if (!current) return;
@@ -332,5 +341,8 @@ export function useGame() {
         devKnowAllSects,
         devSectPoints,
         devRefreshTasks,
+        beginBattle,
+        act,
+        leaveBattle,
     };
 }

@@ -11,6 +11,7 @@ import { ExplorationScreen } from "./ui/ExplorationScreen";
 import { SectsScreen } from "./ui/SectsScreen";
 import { Scene } from "./ui/Scene";
 import { Icon } from "./ui/Icon";
+import { BattleScreen } from "./ui/BattleScreen";
 
 type Tab = "techniques" | "arts" | "inventory" | "character" | "raids" | "explore" | "sects";
 
@@ -24,6 +25,7 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: "character", label: "Character", icon: "character" },
 ];
 
+
 export default function App() {
   const game = useGame();
   const { state } = game;
@@ -31,6 +33,8 @@ export default function App() {
 
   if (!state) return <p className="loading">Loading…</p>;
   if (!state.meta.awakened) return <AwakeningScreen state={state} onBegin={game.awaken} />;
+
+  const battle = state.player.battle;
 
   return (
     <div className="app">
@@ -62,6 +66,16 @@ export default function App() {
           />
         </div>
 
+        {battle && (
+          <BattleScreen
+            key={`${battle.seed}-${battle.turn}`}
+            battle={battle}
+            state={state}
+            onAct={game.act}
+            onLeave={game.leaveBattle}
+          />
+        )}
+
         <div className="pane pane-right">
           {tab === "techniques" && (
             <TechniquesScreen
@@ -91,7 +105,7 @@ export default function App() {
             <RaidsScreen
               state={state}
               report={game.report}
-              onRaid={game.startRaid}
+              onRaid={game.beginBattle}
               onDismissReport={game.dismissReport}
               onDevUnlock={game.devUnlockRaids}
             />

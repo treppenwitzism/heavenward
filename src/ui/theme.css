@@ -295,3 +295,26 @@ button:focus-visible {
         scrollbar-color: var(--edge) var(--deep);
     }
 }
+
+.icon {
+    display: inline-block;
+    vertical-align: middle;
+    image-rendering: pixelated;
+    flex: none;
+}
+
+.icon-16 {
+    width: calc(16px * var(--px));
+    height: calc(16px * var(--px));
+}
+
+.icon-32 {
+    width: calc(32px * var(--px));
+    height: calc(32px * var(--px));
+}
+
+.label {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--u) * 2);
+}

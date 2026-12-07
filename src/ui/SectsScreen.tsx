@@ -1,6 +1,5 @@
 import { CONFIG } from "../game/config";
 import { bossRaidDef } from "../game/definitions/raids";
-import { itemDef } from "../game/definitions/items";
 import { SECT_RANKS, SECTS, regionName, sectDef } from "../game/definitions/sects";
 import { itemCount } from "../game/inventory";
 import {
@@ -13,6 +12,8 @@ import {
 import type { GameState, SectTask } from "../game/types";
 import { formatTime } from "./format";
 import type { useGame } from "./useGame";
+import type { ReactNode } from "react";
+import { ItemLabel } from "./Labels";
 
 type Game = ReturnType<typeof useGame>;
 
@@ -21,10 +22,14 @@ interface Props {
   game: Game;
 }
 
-function describeTask(task: SectTask): string {
+function describeTask(task: SectTask): ReactNode {
   switch (task.kind) {
     case "deliver":
-      return `Deliver ${task.target} × ${itemDef(task.itemId!).name}`;
+      return (
+        <>
+          Deliver {task.target} × <ItemLabel id={task.itemId!} />
+        </>
+      );
     case "hunt":
       return `Win ${task.target} fight${task.target === 1 ? "" : "s"} (raids or ambushes)`;
     case "patrol":
@@ -145,7 +150,7 @@ export function SectsScreen({ state, game }: Props) {
             const blocked = shopBlockedReason(state, index);
             return (
               <li key={index}>
-                {entry.amount} × {itemDef(entry.itemId).name} — {entry.cost} contribution{" "}
+                <ItemLabel id={entry.itemId} amount={entry.amount} /> — {entry.cost} contribution{" "}
                 <button disabled={blocked !== null} onClick={() => game.buy(index)}>
                   Buy
                 </button>

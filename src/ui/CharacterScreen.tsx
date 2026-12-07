@@ -1,13 +1,14 @@
 import {
   EQUIP_SLOTS,
   EQUIP_SLOT_NAMES,
-  itemDef,
   type EquipSlot,
 } from "../game/definitions/items";
 import { powerLevel } from "../game/power";
 import { spiritBand } from "../game/spirit";
 import type { GameState } from "../game/types";
 import { InnateTraits } from "./InnateTraits";
+import { Icon } from "./Icon";
+import { ItemLabel } from "./Labels";
 
 interface Props {
   state: GameState;
@@ -27,7 +28,12 @@ export function CharacterScreen({ state, onUnequip }: Props) {
       </section>
 
       <section className="panel">
-        <h2>Power Level</h2>
+        <h2>
+          <span className="label">
+            <Icon group="stats" id="power" size={16} />
+            Power Level
+          </span>
+        </h2>
         <p>
           <strong>{Math.floor(power.total).toLocaleString()}</strong>
         </p>
@@ -47,7 +53,11 @@ export function CharacterScreen({ state, onUnequip }: Props) {
             const id = equipment[slot];
             return (
               <li key={slot}>
-                <strong>{EQUIP_SLOT_NAMES[slot]}:</strong> {id ? itemDef(id).name : "Empty"}{" "}
+                <span className="label">
+                  <Icon group="slots" id={slot} size={32} scale={1} />
+                  <strong>{EQUIP_SLOT_NAMES[slot]}:</strong>
+                </span>{" "}
+                {id ? <ItemLabel id={id} /> : "Empty"}{" "}
                 {id && <button onClick={() => onUnequip(slot)}>Unequip</button>}
               </li>
             );
@@ -57,9 +67,17 @@ export function CharacterScreen({ state, onUnequip }: Props) {
 
       <section className="panel">
         <h2>Attributes</h2>
-        <p>Cultivation (lifetime Qi gathered): {Math.floor(lifetimeQi).toLocaleString()}</p>
         <p>
-          Spirit: {Math.floor(spirit)} / 100 ({band.name})
+          <span className="label">
+            <Icon group="stats" id="qi" size={16} />
+            Cultivation (lifetime Qi gathered): {Math.floor(lifetimeQi).toLocaleString()}
+          </span>
+        </p>
+        <p>
+          <span className="label">
+            <Icon group="stats" id="spirit" size={16} />
+            Spirit: {Math.floor(spirit)} / 100 ({band.name})
+          </span>
         </p>
         <p>Constitution, Comprehension and Foundation arrive with later systems.</p>
       </section>

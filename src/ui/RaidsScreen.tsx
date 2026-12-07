@@ -1,5 +1,4 @@
 import { effectDef } from "../game/definitions/effects";
-import { ELEMENTS } from "../game/definitions/innate";
 import { BOSS_RAIDS, RAID_TIERS, RAID_TYPE_NAMES } from "../game/definitions/raids";
 import { currentInjury } from "../game/effects";
 import { powerLevel } from "../game/power";
@@ -14,6 +13,8 @@ import type { GameState } from "../game/types";
 import { formatTime } from "./format";
 import { RaidReportPanel } from "./RaidReportPanel";
 import { itemDef } from "../game/definitions/items";
+import { ElementLabel } from "./Labels";
+import { Icon } from "./Icon";
 
 interface Props {
   state: GameState;
@@ -43,6 +44,7 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
         <p>Your Power: {Math.floor(power.total).toLocaleString()}</p>
         {injury && (
           <p className="blocked">
+            <Icon group="stats" id={injury.id} size={16} />{" "}
             {effectDef(injury.id).name}: Power ×{effectDef(injury.id).powerMultiplier} —{" "}
             {formatTime(injury.remainingSeconds)} left
           </p>
@@ -59,7 +61,7 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
             <p>
               Enemy power ≈ {Math.round(foe.power).toLocaleString()} (
               {(foe.power / power.total).toFixed(2)}× your Power)
-              {foe.element && ` · ${ELEMENTS[foe.element].name}`}
+              {foe.element && <> · <ElementLabel id={foe.element} /></>}
             </p>
             <button onClick={() => onRaid({ kind: "generated", tier: tier.id })}>Fight</button>
           </section>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import type { BattleEvent } from "../game/battle";
-import { itemDef } from "../game/definitions/items";
 import type { RaidReport } from "../game/raids";
+import { Icon } from "./Icon";
+import { ItemList } from "./Labels";
 
 const READ_TIME_MS: Record<BattleEvent["kind"], number> = {
   round: 1600,
@@ -115,12 +116,14 @@ export function RaidReportPanel({ report, onClose }: Props) {
           </p>
           {report.rewards.length > 0 && (
             <p>
-              Rewards:{" "}
-              {report.rewards.map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}
+              Rewards: <ItemList items={report.rewards} />
             </p>
           )}
-          {report.injury && <p className="blocked">You were injured ({report.injury}).</p>}
-          {report.ending && <p>{report.ending}</p>}
+          {report.injury && (
+            <p className="blocked">
+              <Icon group="stats" id={`injury_${report.injury}`} size={16} /> You were injured ({report.injury}).
+            </p>
+          )}          {report.ending && <p>{report.ending}</p>}
         </>
       )}
 

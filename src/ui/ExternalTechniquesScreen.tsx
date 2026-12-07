@@ -3,7 +3,6 @@ import {
   EXTERNAL_TECHNIQUES,
   externalTechniqueDef,
 } from "../game/definitions/externalTechniques";
-import { ELEMENTS, WEAPON_NAMES } from "../game/definitions/innate";
 import {
   externalLearnBlockedReason,
   externalLearnSpeed,
@@ -12,6 +11,7 @@ import {
 } from "../game/externalTechniques";
 import type { GameState } from "../game/types";
 import { formatTime } from "./format";
+import { ElementLabel, WeaponLabel } from "./Labels";
 
 interface Props {
   state: GameState;
@@ -53,8 +53,8 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
           <section className="panel" key={def.id}>
             <h2>{def.name}</h2>
             <p>
-              {def.rarity} · {WEAPON_NAMES[def.weapon]} ·{" "}
-              {def.element ? ELEMENTS[def.element].name : "Neutral"} · Power +
+              {def.rarity} · <WeaponLabel id={def.weapon} /> ·{" "}
+              {def.element ? <ElementLabel id={def.element} /> : "Neutral"} · Power +
               {(power * 100).toFixed(1)}%
             </p>
             {isAligned(state.player, def) && (

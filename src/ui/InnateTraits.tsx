@@ -1,11 +1,10 @@
 import {
-  ELEMENTS,
-  WEAPON_NAMES,
   masteryRank,
   rootBoneTier,
   rootGrade,
 } from "../game/definitions/innate";
 import type { GameState } from "../game/types";
+import { ElementLabel, WeaponLabel } from "./Labels";
 
 export function InnateTraits({ state }: { state: GameState }) {
   const { root, rootBone, elementalMastery } = state.player;
@@ -21,7 +20,7 @@ export function InnateTraits({ state }: { state: GameState }) {
       <ul>
         {root.elements.map((id, index) => (
           <li key={id}>
-            {ELEMENTS[id].name}
+            <ElementLabel id={id} />
             {index === 0 && " (primary)"} — mastery {elementalMastery[id]} (
             {masteryRank(elementalMastery[id])})
           </li>
@@ -30,7 +29,7 @@ export function InnateTraits({ state }: { state: GameState }) {
 
       <h2>Root Bone</h2>
       <p>
-        {tier.name} Root Bone — {WEAPON_NAMES[rootBone.weapon]} alignment
+        {tier.name} Root Bone — <WeaponLabel id={rootBone.weapon} /> alignment
       </p>
       <p>
         Learning ×{tier.learningEfficiency.toFixed(2)}, External Technique power +

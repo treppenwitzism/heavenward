@@ -1,4 +1,3 @@
-import { itemDef } from "../game/definitions/items";
 import {
   currentEncounter,
   currentSectInvite,
@@ -7,6 +6,7 @@ import {
 } from "../game/exploration";
 import type { GameState } from "../game/types";
 import { RaidReportPanel } from "./RaidReportPanel";
+import { ItemList } from "./Labels";
 
 interface Props {
   state: GameState;
@@ -53,8 +53,7 @@ export function ExplorationScreen({
           </h2>
           <p className="npc-quote">“{encounter.meeting.dialogue}”</p>
           <p>
-            Reward on clearing the boss:{" "}
-            {encounter.meeting.bounty.map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}
+            Reward on clearing the boss: <ItemList items={encounter.meeting.bounty} />
           </p>
           <button onClick={() => onAnswer(true)}>{encounter.meeting.accept}</button>{" "}
           <button onClick={() => onAnswer(false)}>{encounter.meeting.decline}</button>
@@ -86,8 +85,7 @@ export function ExplorationScreen({
           <h2>{report.title}</h2>
           <p>{report.text}</p>
           {report.rewards.length > 0 && (
-            <p>Found: {report.rewards.map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}</p>
-          )}
+            <p>Found: <ItemList items={report.rewards} /></p>)}
           <button onClick={onDismiss}>OK</button>
         </section>
       )}

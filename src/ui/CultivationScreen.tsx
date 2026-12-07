@@ -10,6 +10,7 @@ import type { GameState } from "../game/types";
 import { effectDef } from "../game/definitions/effects";
 import { currentInjury } from "../game/effects";
 import { formatTime } from "./format";
+import { Icon } from "./Icon";
 
 const fmt = (n: number) => Math.floor(n).toLocaleString();
 
@@ -67,7 +68,10 @@ export function CultivationScreen({
                     <div className="bar-fill fill-spirit" style={{ width: `${percent}%` }} />
                 </div>
                 <p>
-                    {fmt(qi)} / {fmt(cost)} Qi
+                    <span className="label">
+                        <Icon group="stats" id="qi" size={16} />
+                        {fmt(qi)} / {fmt(cost)} Qi
+                    </span>
                 </p>
 
                 {preview && (
@@ -90,14 +94,20 @@ export function CultivationScreen({
                     </div>
                 )}
 
-                <p>Cultivation rate: {cultivationRate(state).toFixed(2)} Qi/s</p>
+                <p>
+                    <span className="label">
+                        <Icon group="stats" id="qi" size={16} />
+                        Cultivation rate: {cultivationRate(state).toFixed(2)} Qi/s
+                    </span>
+                </p>
                 {injury && (
                     <p className="blocked">
-                        {effectDef(injury.id).name}: Qi rate ×{effectDef(injury.id).qiMultiplier} —{" "}
+                        <Icon group="stats" id={injury.id} size={16} /> {effectDef(injury.id).name}: Qi rate × {effectDef(injury.id).qiMultiplier} — {" "}
                         {formatTime(injury.remainingSeconds)} left
                     </p>
                 )}
                 <p>
+                    <Icon group="stats" id="spirit" size={16} />
                     Spirit: {Math.floor(spirit)} / 100 ({band.name})
                     {band.rateMultiplier < 1 && ` — Qi rate ×${band.rateMultiplier}`}
                 </p>

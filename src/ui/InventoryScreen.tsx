@@ -2,6 +2,7 @@ import { ITEMS, type ItemCategory } from "../game/definitions/items";
 import { equipBlockedReason } from "../game/equipment";
 import { itemCount } from "../game/inventory";
 import type { GameState } from "../game/types";
+import { ItemLabel } from "./Labels";
 
 const CATEGORIES: { id: ItemCategory; title: string }[] = [
   { id: "currency", title: "Currency" },
@@ -38,7 +39,7 @@ export function InventoryScreen({ state, onUse, onEquip, onDevGrant }: Props) {
                 const blocked = item.equip ? equipBlockedReason(state, item.id) : null;
                 return (
                   <li key={item.id}>
-                    <strong>{item.name}</strong> × {itemCount(state, item.id).toLocaleString()}
+                    <strong><ItemLabel id={item.id} /></strong> × {itemCount(state, item.id).toLocaleString()}
                     {" — "}
                     {item.description}{" "}
                     {item.use && <button onClick={() => onUse(item.id)}>Use</button>}

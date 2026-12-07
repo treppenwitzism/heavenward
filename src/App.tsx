@@ -10,17 +10,18 @@ import { RaidsScreen } from "./ui/RaidsScreen";
 import { ExplorationScreen } from "./ui/ExplorationScreen";
 import { SectsScreen } from "./ui/SectsScreen";
 import { Scene } from "./ui/Scene";
+import { Icon } from "./ui/Icon";
 
 type Tab = "techniques" | "arts" | "inventory" | "character" | "raids" | "explore" | "sects";
 
-const TABS: { id: Tab; label: string }[] = [
-  { id: "techniques", label: "Techniques" },
-  { id: "arts", label: "Combat Arts" },
-  { id: "explore", label: "Explore" },
-  { id: "raids", label: "Raids" },
-  { id: "sects", label: "Sects" },
-  { id: "inventory", label: "Inventory" },
-  { id: "character", label: "Character" },
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: "techniques", label: "Techniques", icon: "techniques" },
+  { id: "arts", label: "Combat Arts", icon: "combat_arts" },
+  { id: "explore", label: "Explore", icon: "explore" },
+  { id: "raids", label: "Raids", icon: "raids" },
+  { id: "sects", label: "Sects", icon: "sects" },
+  { id: "inventory", label: "Inventory", icon: "inventory" },
+  { id: "character", label: "Character", icon: "character" },
 ];
 
 export default function App() {
@@ -36,13 +37,16 @@ export default function App() {
       <Scene />
 
       <nav className="tabs">
-        {TABS.map(({ id, label }) => (
+        {TABS.map(({ id, label, icon }) => (
           <button
             key={id}
             aria-pressed={tab === id}
             onClick={() => setTab(tab === id ? null : id)}
           >
-            {label}
+            <span className="label">
+              <Icon group="tabs" id={icon} size={16} />
+              {label}
+            </span>
           </button>
         ))}
       </nav>
@@ -56,59 +60,59 @@ export default function App() {
             onBreakthrough={game.breakthroughNow}
             onReset={game.resetGame}
           />
-          </div>
-
-          <div className="pane pane-right">
-            {tab === "techniques" && (
-              <TechniquesScreen
-                state={state}
-                onLearn={game.learnTechnique}
-                onEquip={game.equip}
-                onUpgrade={game.upgrade}
-              />
-            )}
-            {tab === "arts" && (
-              <ExternalTechniquesScreen
-                state={state}
-                onLearn={game.learnArt}
-                onEquip={game.equipArt}
-                onUnequip={game.unequipArt}
-              />
-            )}
-            {tab === "inventory" && (
-              <InventoryScreen
-                state={state}
-                onUse={game.consume}
-                onEquip={game.equipGear}
-                onDevGrant={game.grantKit}
-              />
-            )}
-            {tab === "raids" && (
-              <RaidsScreen
-                state={state}
-                report={game.report}
-                onRaid={game.startRaid}
-                onDismissReport={game.dismissReport}
-                onDevUnlock={game.devUnlockRaids}
-              />
-            )}
-            {tab === "explore" && (
-              <ExplorationScreen
-                state={state}
-                report={game.exploreReport}
-                onExplore={game.exploreNow}
-                onAnswer={game.answerStranger}
-                onAnswerInvite={game.answerInvite}
-                onDismiss={game.dismissExploreReport}
-                onDevReset={game.devResetExploreCooldown}
-                onDevLock={game.devLockRaids}
-              />
-            )}
-            {tab === "sects" && <SectsScreen state={state} game={game} />}
-            {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}
-          </div>
         </div>
 
+        <div className="pane pane-right">
+          {tab === "techniques" && (
+            <TechniquesScreen
+              state={state}
+              onLearn={game.learnTechnique}
+              onEquip={game.equip}
+              onUpgrade={game.upgrade}
+            />
+          )}
+          {tab === "arts" && (
+            <ExternalTechniquesScreen
+              state={state}
+              onLearn={game.learnArt}
+              onEquip={game.equipArt}
+              onUnequip={game.unequipArt}
+            />
+          )}
+          {tab === "inventory" && (
+            <InventoryScreen
+              state={state}
+              onUse={game.consume}
+              onEquip={game.equipGear}
+              onDevGrant={game.grantKit}
+            />
+          )}
+          {tab === "raids" && (
+            <RaidsScreen
+              state={state}
+              report={game.report}
+              onRaid={game.startRaid}
+              onDismissReport={game.dismissReport}
+              onDevUnlock={game.devUnlockRaids}
+            />
+          )}
+          {tab === "explore" && (
+            <ExplorationScreen
+              state={state}
+              report={game.exploreReport}
+              onExplore={game.exploreNow}
+              onAnswer={game.answerStranger}
+              onAnswerInvite={game.answerInvite}
+              onDismiss={game.dismissExploreReport}
+              onDevReset={game.devResetExploreCooldown}
+              onDevLock={game.devLockRaids}
+            />
+          )}
+          {tab === "sects" && <SectsScreen state={state} game={game} />}
+          {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}
+        </div>
       </div>
-      );
-    }
+
+    </div>
+  );
+}

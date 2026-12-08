@@ -72,21 +72,39 @@ describe("actions", () => {
     expect(battleOf(after).turn).toBe(1);
   });
 
-  it("arts have a cooldown", () => {
+  it("arts spend Qi, which comes back a little each turn", () => {
     const start = startBattle(unlockRaid(base(), "crimson_ridge_chief")!, CHIEF, 1)!;
     let s = patch(start, (b) => {
       b.player.hp = b.player.hpMax = 1e9;
+      b.player.qi = b.player.qiMax = 100;
+      b.player.artCost = 40;
+      b.player.qiRegen = 5;
       b.player.arts = [{ id: "basic_sword", name: "Sparrow Sword Form", element: null, multiplier: 1.7 }];
     });
     const art: BattleAction = { kind: "art", id: "basic_sword" };
 
     s = battleAction(s, art)!;
-    expect(battleOf(s).player.cooldowns.basic_sword).toBe(3);
-    for (let turn = 0; turn < 3; turn++) {
-      expect(battleAction(s, art)).toBeNull(); // still cooling down
-      s = battleAction(s, { kind: "attack" })!;
-    }
-    expect(battleAction(s, art)).not.toBeNull(); // ready again
+    expect(battleOf(s).player.qi).toBe(65); // 100 - 40 + 5
+    s = battleAction(s, art)!;
+    expect(battleOf(s).player.qi).toBe(30); // 65 - 40 + 5
+    expect(battleAction(s, art)).toBeNull(); // not enough Qi
+    s = battleAction(s, { kind: "attack" })!; // 35
+    expect(battleAction(s, art)).toBeNull();
+    s = battleAction(s, { kind: "attack" })!; // 40
+    expect(battleAction(s, art)).not.toBeNull();
+  });
+
+  it("drains the real Qi when the fight settles", () => {
+    let s: GameState = { ...base(), player: { ...base().player, qi: 500 } };
+    s = strong(startBattle(s, EASY, 7)!);
+    s = patch(s, (b) => {
+      b.player.qi = b.player.qiMax = 100;
+      b.player.artCost = 40;
+      b.player.arts = [{ id: "x", name: "X", element: null, multiplier: 1.6 }];
+    });
+    s = battleAction(s, { kind: "art", id: "x" })!;
+    expect(battleOf(s).result).toBe("victory");
+    expect(s.player.qi).toBe(460);
   });
 
   it("rejects an art you do not have", () => {

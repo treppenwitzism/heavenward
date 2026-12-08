@@ -49,5 +49,10 @@ export const CONFIG = {
     fleeBaseChance: 0.5,            // times (your Power / enemy Power)
     fleeMinChance: 0.15,
     fleeMaxChance: 0.9,
-    qinggongFactor: 1,          // your Qinggong = base realm Power × this × (1 + gear bonus)
+    qinggongFactor: 1,              // your Qinggong = base realm Power × this × (1 + gear bonus)
+    battleFixedQi: 100,             // battle Qi before Core Formation, and the minimum after it
+    battleFormulaRealm: 2,          // realm index where the formula starts (Core Formation)
+    battleQiFraction: 0.016,        // pool = this × accumulated Qi, from that realm on
+    battleArtCostFraction: 0.25,    // an art costs this share of the pool
+    battleQiRegenFraction: 0.05,    // regained per turn: this × pool × (your Qi/s ÷ your realm's baseline Qi/s)
 } as const;

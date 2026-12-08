@@ -13,6 +13,7 @@ import { createRng, type Rng } from "./rng";
 import { recordSectProgress } from "./sects";
 import type { GameState, RaidState } from "./types";
 import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
+import { artQiCost, battleQiPool, battleQiRegen } from "./battleQi";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -45,6 +46,7 @@ export interface BattleState {
   seed: number;
   nextOfferSeed: number;
   turn: number;
+  qiSpent: number;
   roundTurns: number;
   canFlee: boolean;
   player: {
@@ -55,7 +57,10 @@ export interface BattleState {
     element: ElementId | null;
     weaponName: string;
     arts: BattleArt[];
-    cooldowns: Record<string, number>;
+    qi: number;
+    qiMax: number;
+    qiRegen: number;
+    artCost: number;
   };
   enemyHp: number;
   enemyMoveIndex: number;
@@ -159,6 +164,7 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
   });
   const weaponId = state.player.equipment.weapon;
   const hpMax = maxHp(combatant.power);
+  const pool = battleQiPool(state);
 
   const battle: BattleState = {
     title,
@@ -168,6 +174,7 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
     seed: state.player.raids.offerSeed,
     nextOfferSeed: nextOfferSeed | 0,
     turn: 0,
+    qiSpent: 0,
     roundTurns: 0,
     canFlee: target.kind === "generated",
     player: {
@@ -178,7 +185,10 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
       element: combatant.element,
       weaponName: weaponId ? (ITEMS.find((i) => i.id === weaponId)?.name ?? "your fists") : "your fists",
       arts,
-      cooldowns: {},
+      qi: pool,
+      qiMax: pool,
+      qiRegen: battleQiRegen(state, pool),
+      artCost: artQiCost(pool),
     },
     enemyHp: 0,
     enemyMoveIndex: 0,
@@ -268,6 +278,7 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   let next = rewards.length > 0 ? addItems(state, rewards) : state;
   if (injury) next = addInjury(next, injury);
 
+  next = { ...next, player: { ...next.player, qi: Math.max(0, next.player.qi - b.qiSpent) } };
   const raids: RaidState = { ...next.player.raids };
   if (outcome !== "fled") raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
@@ -295,7 +306,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
   if (action.kind === "flee" && !current.canFlee) return null;
   if (action.kind === "art") {
     const art = current.player.arts.find((a) => a.id === action.id);
-    if (!art || (current.player.cooldowns[art.id] ?? 0) > 0) return null;
+    if (!art || current.player.qi < current.player.artCost) return null;
   }
   let next = state;
   if (action.kind === "item") {
@@ -332,7 +343,8 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
       break;
     case "art": {
       const art = b.player.arts.find((a) => a.id === action.id)!;
-      b.player.cooldowns[art.id] = CONFIG.battleArtCooldown + 1;
+      b.player.qi -= b.player.artCost;
+      b.qiSpent += b.player.artCost;
       playerStrike(b, rng, `You use ${art.name}`, art.multiplier, art.element);
       break;
     }
@@ -367,9 +379,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
     }
   }
 
-  for (const id of Object.keys(b.player.cooldowns)) {
-    b.player.cooldowns[id] = Math.max(0, b.player.cooldowns[id] - 1);
-  }
+  b.player.qi = Math.min(b.player.qiMax, b.player.qi + b.player.qiRegen);
   return { ...next, player: { ...next.player, battle: b } };
 }
 

@@ -60,6 +60,10 @@ export function BattleScreen({ battle, state, onAct, onLeave }: Props) {
         <div className="battle-card battle-card-enemy">
           <strong>{latest.enemyName}</strong>
           <div className="hp-row">
+              <span>Qi</span>
+              <span>
+                {nf(battle.player.qi)} / {nf(battle.player.qiMax)}
+              </span>
             <span>HP</span>
             <div className="bar">
               <div className="bar-fill hp-enemy" style={{ width: percent(latest.enemyHp, latest.enemyHpMax) }} />
@@ -165,15 +169,14 @@ export function BattleScreen({ battle, state, onAct, onLeave }: Props) {
           {finished && !battle.result && view === "arts" && (
             <div className="battle-commands">
               {battle.player.arts.map((art) => {
-                const cooldown = battle.player.cooldowns[art.id] ?? 0;
                 return (
                   <button
                     key={art.id}
-                    disabled={cooldown > 0}
+                    disabled={battle.player.qi < battle.player.artCost}
                     onClick={() => onAct({ kind: "art", id: art.id })}
                   >
                     {art.name} {art.element && <ElementLabel id={art.element} />}
-                    {cooldown > 0 && ` (ready in ${cooldown})`}
+                    {` (${nf(battle.player.artCost)} Qi)`}
                   </button>
                 );
               })}

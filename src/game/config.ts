@@ -53,6 +53,6 @@ export const CONFIG = {
     battleFixedQi: 100,             // battle Qi before Core Formation, and the minimum after it
     battleFormulaRealm: 2,          // realm index where the formula starts (Core Formation)
     battleQiFraction: 0.016,        // pool = this × accumulated Qi, from that realm on
-    battleArtCostFraction: 0.25,    // an art costs this share of the pool
     battleQiRegenFraction: 0.05,    // regained per turn: this × pool × (your Qi/s ÷ your realm's baseline Qi/s)
+    battleArtDecay: 0.75,           // an art's damage is multiplied by this for each realm you have outgrown it
 } as const;

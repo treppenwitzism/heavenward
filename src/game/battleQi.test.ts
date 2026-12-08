@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accumulatedQi, artQiCost, battleQiPool, battleQiRegen } from "./battleQi";
+import { accumulatedQi, battleQiPool, battleQiRegen } from "./battleQi";
 import { createInitialState } from "./state";
 import { TEST_CHARACTER } from "./testing";
 import type { GameState } from "./types";
@@ -27,8 +27,7 @@ describe("battle Qi", () => {
     expect(battleQiPool(at(4))).toBeGreaterThan(battleQiPool(at(3)) * 5);
   });
 
-  it("costs a share of the pool and regenerates at least 1 per turn", () => {
-    expect(artQiCost(100)).toBe(25);
+  it("regenerates at least 1 Qi per turn", () => {
     expect(battleQiRegen(at(0), 100)).toBeGreaterThanOrEqual(1);
   });
 });

@@ -6,14 +6,14 @@ import type { ElementId } from "./definitions/innate";
 import { ITEMS } from "./definitions/items";
 import type { RaidEnemy, RaidRound } from "./definitions/raids";
 import { addInjury } from "./effects";
-import { externalPowerContribution } from "./externalTechniques";
 import { addItems, itemCount, spendItems, type ItemAmount } from "./inventory";
 import { playerCombatant, raidBlockedReason, resolveRaid, rollDrops, type RaidTarget } from "./raids";
 import { createRng, type Rng } from "./rng";
 import { recordSectProgress } from "./sects";
 import type { GameState, RaidState } from "./types";
 import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
-import { artQiCost, battleQiPool, battleQiRegen } from "./battleQi";
+import { battleQiPool, battleQiRegen } from "./battleQi";
+import { externalPowerContribution, externalTier } from "./externalTechniques";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -28,6 +28,8 @@ export interface BattleArt {
   name: string;
   element: ElementId | null;
   multiplier: number;
+  cost: number;
+  gap: number;
 }
 
 export interface BattleSummary {
@@ -60,7 +62,6 @@ export interface BattleState {
     qi: number;
     qiMax: number;
     qiRegen: number;
-    artCost: number;
   };
   enemyHp: number;
   enemyMoveIndex: number;
@@ -155,11 +156,17 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
   const combatant = playerCombatant(state);
   const arts: BattleArt[] = state.player.external.equipped.map((id) => {
     const def = externalTechniqueDef(id);
+    const gap = Math.max(0, state.player.realmIndex - externalTier(def));
     return {
       id,
       name: def.name,
       element: def.element,
-      multiplier: CONFIG.battleArtMultiplier * (1 + externalPowerContribution(state.player, def)),
+      multiplier:
+        CONFIG.battleArtMultiplier *
+        (1 + externalPowerContribution(state.player, def)) *
+        CONFIG.battleArtDecay ** gap,
+      cost: def.qiCost,
+      gap,
     };
   });
   const weaponId = state.player.equipment.weapon;
@@ -188,7 +195,6 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
       qi: pool,
       qiMax: pool,
       qiRegen: battleQiRegen(state, pool),
-      artCost: artQiCost(pool),
     },
     enemyHp: 0,
     enemyMoveIndex: 0,
@@ -306,7 +312,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
   if (action.kind === "flee" && !current.canFlee) return null;
   if (action.kind === "art") {
     const art = current.player.arts.find((a) => a.id === action.id);
-    if (!art || current.player.qi < current.player.artCost) return null;
+    if (!art || current.player.qi < art.cost) return null;
   }
   let next = state;
   if (action.kind === "item") {
@@ -343,8 +349,8 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
       break;
     case "art": {
       const art = b.player.arts.find((a) => a.id === action.id)!;
-      b.player.qi -= b.player.artCost;
-      b.qiSpent += b.player.artCost;
+      b.player.qi -= art.cost;
+      b.qiSpent += art.cost;
       playerStrike(b, rng, `You use ${art.name}`, art.multiplier, art.element);
       break;
     }

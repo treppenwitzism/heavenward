@@ -20,9 +20,6 @@ export function battleQiPool(state: GameState): number {
   return Math.max(CONFIG.battleFixedQi, Math.floor(CONFIG.battleQiFraction * accumulatedQi(state)));
 }
 
-export const artQiCost = (pool: number): number =>
-  Math.max(1, Math.round(pool * CONFIG.battleArtCostFraction));
-
 export function battleQiRegen(state: GameState, pool: number): number {
   const baseline = CONFIG.qiBaseRate * CONFIG.realmRateMultiplier ** state.player.realmIndex;
   return Math.max(1, Math.round((CONFIG.battleQiRegenFraction * pool * cultivationRate(state)) / baseline));

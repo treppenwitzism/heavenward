@@ -15,6 +15,10 @@ export function isAligned(player: PlayerState, def: ExternalTechniqueDef): boole
   return player.rootBone.weapon === def.weapon;
 }
 
+export function externalTier(def: ExternalTechniqueDef): number {
+  return REALMS.findIndex((r) => r.id === def.minRealmId);
+}
+
 export function externalLearnSpeed(player: PlayerState, def: ExternalTechniqueDef): number {
   return isAligned(player, def) ? rootBoneTier(player.rootBone.tierId).learningEfficiency : 1;
 }

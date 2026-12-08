@@ -5,12 +5,13 @@ export interface ExternalTechniqueDef {
   id: string;
   name: string;
   rarity: TechniqueRarity;
-  weapon: WeaponId;         
-  element: ElementId | null; 
+  weapon: WeaponId;
+  element: ElementId | null;
   minRealmId: string;
-  minMastery: number;         
+  minMastery: number;
   learnSeconds: number;
-  basePower: number;        
+  basePower: number;
+  qiCost: number;
 }
 
 function basicForm(weapon: WeaponId, name: string): ExternalTechniqueDef {
@@ -24,6 +25,7 @@ function basicForm(weapon: WeaponId, name: string): ExternalTechniqueDef {
     minMastery: 0,
     learnSeconds: 900,
     basePower: 0.1,
+    qiCost: 15,
   };
 }
 
@@ -47,6 +49,7 @@ export const EXTERNAL_TECHNIQUES: readonly ExternalTechniqueDef[] = [
     minMastery: 20,
     learnSeconds: 2400,
     basePower: 0.2,
+    qiCost: 30,
   },
   {
     id: "crimson_flame_fist",
@@ -58,6 +61,7 @@ export const EXTERNAL_TECHNIQUES: readonly ExternalTechniqueDef[] = [
     minMastery: 20,
     learnSeconds: 2400,
     basePower: 0.2,
+    qiCost: 30,
   },
   {
     id: "thunderclap_spear",
@@ -69,6 +73,7 @@ export const EXTERNAL_TECHNIQUES: readonly ExternalTechniqueDef[] = [
     minMastery: 20,
     learnSeconds: 2400,
     basePower: 0.2,
+    qiCost: 30,
   },
 ];
 

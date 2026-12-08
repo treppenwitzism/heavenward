@@ -77,9 +77,8 @@ describe("actions", () => {
     let s = patch(start, (b) => {
       b.player.hp = b.player.hpMax = 1e9;
       b.player.qi = b.player.qiMax = 100;
-      b.player.artCost = 40;
       b.player.qiRegen = 5;
-      b.player.arts = [{ id: "basic_sword", name: "Sparrow Sword Form", element: null, multiplier: 1.7 }];
+      b.player.arts = [{ id: "basic_sword", name: "Sparrow Sword Form", element: null, multiplier: 1.7, cost: 40, gap: 0 }];
     });
     const art: BattleAction = { kind: "art", id: "basic_sword" };
 
@@ -99,8 +98,7 @@ describe("actions", () => {
     s = strong(startBattle(s, EASY, 7)!);
     s = patch(s, (b) => {
       b.player.qi = b.player.qiMax = 100;
-      b.player.artCost = 40;
-      b.player.arts = [{ id: "x", name: "X", element: null, multiplier: 1.6 }];
+      b.player.arts = [{ id: "x", name: "X", element: null, multiplier: 1.6, cost: 40, gap: 0 }];
     });
     s = battleAction(s, { kind: "art", id: "x" })!;
     expect(battleOf(s).result).toBe("victory");
@@ -256,5 +254,22 @@ describe("Qinggong", () => {
     const text = battleOf(s).log.map((e) => e.text).join(" ");
     const faster = /faster than you/.test(text);
     expect(faster).toBe(false);
+  });
+});
+
+describe("outgrown arts", () => {
+  const withArt = (realmIndex: number) => {
+    const s = base();
+    const external = { ...s.player.external, learned: ["basic_sword"], equipped: ["basic_sword"] };
+    return startBattle({ ...s, player: { ...s.player, realmIndex, external } }, EASY, 7)!;
+  };
+
+  it("cuts an art's damage for each realm you have outgrown it", () => {
+    const fresh = battleOf(withArt(0)).player.arts[0];
+    const old = battleOf(withArt(2)).player.arts[0];
+    expect(fresh.gap).toBe(0);
+    expect(old.gap).toBe(2);
+    expect(old.multiplier).toBeCloseTo(fresh.multiplier * 0.75 ** 2, 5);
+    expect(old.cost).toBe(fresh.cost); // the cost stays fixed
   });
 });

@@ -24,6 +24,7 @@ export interface ItemDef {
     use?: ConsumableUse;
     equip?: { slot: EquipSlot; powerBonus: number; minRealmId: string };
     battleUse?: { kind: "heal"; fraction: number };
+    qinggong?: number;
 }
 
 export const SPIRIT_STONE = "spirit_stone";
@@ -81,6 +82,7 @@ export const ITEMS: readonly ItemDef[] = [
         category: "consumable",
         description: "Restores 10 Spirit.",
         use: { kind: "spirit", amount: 10 },
+        qinggong: 0.15,
     },
     {
         id: "mending_pill",

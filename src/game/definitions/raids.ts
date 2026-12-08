@@ -61,6 +61,7 @@ export interface RaidEnemy {
   element: ElementId | null;
   moves: string[];
   dialogue?: EnemyDialogue;
+  qinggong?: number;
 }
 
 export interface RaidRound {

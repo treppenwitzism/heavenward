@@ -7,6 +7,8 @@ import { joinSect } from "./sects";
 import { createInitialState } from "./state";
 import { TEST_CHARACTER } from "./testing";
 import type { GameState } from "./types";
+import { fleeChance, playerActsFirst } from "./qinggong";
+
 
 const base = () => createInitialState(0, TEST_CHARACTER);
 const EASY: RaidTarget = { kind: "generated", tier: "easy" };
@@ -22,6 +24,7 @@ const patch = (s: GameState, change: (b: BattleState) => void): GameState => {
 const strong = (s: GameState) =>
   patch(s, (b) => {
     b.player.power = 1e6;
+    b.player.qinggong = 1e6;
     b.player.hpMax = b.player.hp = maxHp(1e6);
   });
 
@@ -196,5 +199,37 @@ describe("saving and closing", () => {
     expect(dismissBattle(s)).toBeNull();
     const done = fightToEnd(strong(s));
     expect(dismissBattle(done)!.player.battle).toBeNull();
+  });
+});
+
+describe("Qinggong", () => {
+  it("lets a faster enemy strike first", () => {
+    const s0 = startBattle(base(), EASY, 7)!;
+    const s = patch(s0, (b) => (b.player.qinggong = 0.001));
+    const after = battleAction(s, { kind: "attack" })!;
+    const events = battleOf(after).log.slice(battleOf(after).newFrom);
+    expect(events[0].text).toMatch(/uses/); // the enemy's move comes first
+  });
+
+  it("lets you strike first when you are faster", () => {
+    const s = patch(startBattle(base(), EASY, 7)!, (b) => (b.player.qinggong = 1e9));
+    const after = battleAction(s, { kind: "attack" })!;
+    const events = battleOf(after).log.slice(battleOf(after).newFrom);
+    expect(events[0].text).toMatch(/You attack/);
+  });
+
+  it("makes fleeing likelier when you are faster", () => {
+    expect(fleeChance(200, 100)).toBeGreaterThan(fleeChance(100, 100));
+    expect(fleeChance(100, 100)).toBeGreaterThan(fleeChance(50, 100));
+  });
+
+  it("never guarantees or forbids a flee", () => {
+    expect(fleeChance(1e9, 1)).toBeLessThan(1);
+    expect(fleeChance(1, 1e9)).toBeGreaterThan(0);
+  });
+
+  it("gives ties to the player", () => {
+    expect(playerActsFirst(100, 100)).toBe(true);
+    expect(playerActsFirst(99, 100)).toBe(false);
   });
 });

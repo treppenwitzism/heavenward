@@ -12,6 +12,7 @@ import { playerCombatant, raidBlockedReason, resolveRaid, rollDrops, type RaidTa
 import { createRng, type Rng } from "./rng";
 import { recordSectProgress } from "./sects";
 import type { GameState, RaidState } from "./types";
+import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -33,7 +34,7 @@ export interface BattleSummary {
   injury: InjurySeverity | null;
   roundsCleared: number;
   totalRounds: number;
-  ending: string | null; 
+  ending: string | null;
 }
 
 export interface BattleState {
@@ -41,15 +42,16 @@ export interface BattleState {
   target: RaidTarget;
   rounds: RaidRound[];
   roundIndex: number;
-  seed: number;          
-  nextOfferSeed: number; 
-  turn: number;          
-  roundTurns: number;    
-  canFlee: boolean;     
+  seed: number;
+  nextOfferSeed: number;
+  turn: number;
+  roundTurns: number;
+  canFlee: boolean;
   player: {
     hp: number;
     hpMax: number;
     power: number;
+    qinggong: number;
     element: ElementId | null;
     weaponName: string;
     arts: BattleArt[];
@@ -57,10 +59,10 @@ export interface BattleState {
   };
   enemyHp: number;
   enemyMoveIndex: number;
-  nextThreshold: number; 
+  nextThreshold: number;
   log: BattleEvent[];
-  newFrom: number;       
-  result: BattleOutcome | null; 
+  newFrom: number;
+  result: BattleOutcome | null;
   summary: BattleSummary | null;
 }
 
@@ -70,7 +72,7 @@ const THRESHOLDS = [
   { key: "at25", fraction: 0.25 },
 ] as const;
 
-const STALEMATE_TURNS = Math.ceil(CONFIG.battleTurnLimit / 2); 
+const STALEMATE_TURNS = Math.ceil(CONFIG.battleTurnLimit / 2);
 
 const foeOf = (b: BattleState): RaidEnemy => b.rounds[b.roundIndex].enemy;
 const foeHpMax = (b: BattleState): number => maxHp(foeOf(b).power);
@@ -167,6 +169,7 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
       hp: hpMax,
       hpMax,
       power: combatant.power,
+      qinggong: playerQinggong(state),
       element: combatant.element,
       weaponName: weaponId ? (ITEMS.find((i) => i.id === weaponId)?.name ?? "your fists") : "your fists",
       arts,
@@ -304,6 +307,19 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
   b.turn++;
   b.roundTurns++;
   const foe = foeOf(b);
+  const enemyFirst = !playerActsFirst(b.player.qinggong ?? b.player.power, enemyQinggong(foe));
+
+  const foeStrikes = (): GameState | null => {
+    enemyTurn(b, rng);
+    if (b.player.hp > 0) return null;
+    emit(b, "result", `You are defeated by ${foe.name}.`);
+    return finish(next, b, "defeat");
+  };
+
+  if (enemyFirst) {
+    const over = foeStrikes();
+    if (over) return over;
+  }
 
   switch (action.kind) {
     case "attack":
@@ -311,7 +327,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
       break;
     case "art": {
       const art = b.player.arts.find((a) => a.id === action.id)!;
-      b.player.cooldowns[art.id] = CONFIG.battleArtCooldown + 1; 
+      b.player.cooldowns[art.id] = CONFIG.battleArtCooldown + 1;
       playerStrike(b, rng, `You use ${art.name}`, art.multiplier, art.element);
       break;
     }
@@ -323,10 +339,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
       break;
     }
     case "flee": {
-      const chance = Math.min(
-        CONFIG.fleeMaxChance,
-        Math.max(CONFIG.fleeMinChance, (CONFIG.fleeBaseChance * b.player.power) / foe.power),
-      );
+      const chance = fleeChance(b.player.qinggong ?? b.player.power, enemyQinggong(foe));
       if (rng() < chance) {
         emit(b, "result", "You escape from the fight.");
         return finish(next, b, "fled");
@@ -339,10 +352,9 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
   if (b.enemyHp <= 0) {
     if (enemyDefeated(b)) return finish(next, b, "victory");
   } else {
-    enemyTurn(b, rng);
-    if (b.player.hp <= 0) {
-      emit(b, "result", `You are defeated by ${foe.name}.`);
-      return finish(next, b, "defeat");
+    if (!enemyFirst) {
+      const over = foeStrikes();
+      if (over) return over;
     }
     if (b.roundTurns >= STALEMATE_TURNS) {
       emit(b, "result", "Neither side can break the other. The fight ends in a stalemate.");

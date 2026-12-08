@@ -49,4 +49,5 @@ export const CONFIG = {
     fleeBaseChance: 0.5,            // times (your Power / enemy Power)
     fleeMinChance: 0.15,
     fleeMaxChance: 0.9,
+    qinggongFactor: 1,          // your Qinggong = base realm Power × this × (1 + gear bonus)
 } as const;

@@ -7,6 +7,8 @@ import { TEST_CHARACTER } from "./testing";
 import type { GameState } from "./types";
 import { SECTS } from "./definitions/sects";
 import { answerSectInvite, currentSectInvite } from "./exploration";
+import { maxHp } from "./battle";
+import { battleAction } from "./combat";
 
 const NOW = 1_000_000;
 const base = () => createInitialState(0, TEST_CHARACTER);
@@ -47,7 +49,7 @@ describe("explore", () => {
     it("is available again once the cooldown ends", () => {
         const out = explore(withSeed(base(), 5), NOW, 99)!;
         const later = out.state.player.exploration.readyAt;
-        if (!out.state.player.exploration.pending) {
+        if (!out.state.player.exploration.pending && !out.state.player.battle) {
             expect(exploreBlockedReason(out.state, later)).toBeNull();
         }
     });
@@ -61,16 +63,41 @@ describe("explore", () => {
             expect(kinds.has(k)).toBe(true);
         }
     });
+});
 
-    it("gives enemy encounters a replayable fight", () => {
-        for (let seed = 1; seed <= 200; seed++) {
-            const out = explore(withSeed(base(), seed), NOW, 1)!;
-            if (out.report.kind === "enemy") {
-                expect(out.report.fight?.events.length).toBeGreaterThan(0);
-                return;
-            }
+describe("ambushes", () => {
+    function ambush() {
+        for (let seed = 1; seed < 5000; seed++) {
+            const out = explore(withSeed(base(), seed), NOW, 5);
+            if (out?.report.kind === "enemy") return out;
         }
-        throw new Error("no enemy encounter found");
+        throw new Error("no ambush found");
+    }
+
+    it("start an interactive battle that can be fled", () => {
+        const battle = ambush().state.player.battle!;
+        expect(battle).not.toBeNull();
+        expect(battle.canFlee).toBe(true);
+        expect(battle.target.kind === "generated" && battle.target.seed !== undefined).toBe(true);
+    });
+
+    it("block exploring until the fight is over", () => {
+        const out = ambush();
+        const afterCooldown = out.state.player.exploration.readyAt + 1;
+        expect(exploreBlockedReason(out.state, afterCooldown)).toContain("fight");
+    });
+
+    it("leave the raid offers alone when they end", () => {
+        const out = ambush();
+        const offerSeed = out.state.player.raids.offerSeed;
+        const battle = structuredClone(out.state.player.battle!);
+        battle.player.power = battle.player.qinggong = 1e6;
+        battle.player.hpMax = battle.player.hp = maxHp(1e6);
+        const strong: GameState = { ...out.state, player: { ...out.state.player, battle } };
+
+        const done = battleAction(strong, { kind: "attack" })!;
+        expect(done.player.battle!.result).toBe("victory");
+        expect(done.player.raids.offerSeed).toBe(offerSeed);
     });
 });
 

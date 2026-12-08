@@ -191,11 +191,10 @@ export function useGame() {
         const { state: caughtUp } = simulate(current, now);
         const outcome = explore(caughtUp, now, Math.floor(Math.random() * 2 ** 31));
         if (!outcome) return;
-        let committed = recordSectProgress(outcome.state, "patrol");
-        if (outcome.report.fight?.result === "victory") committed = recordSectProgress(committed, "hunt");
+        const committed = recordSectProgress(outcome.state, "patrol");
         stateRef.current = committed;
         setState(committed);
-        setExploreReport(outcome.report);
+        if (outcome.report.kind !== "enemy") setExploreReport(outcome.report);
         void saveGame(committed);
     }, []);
 

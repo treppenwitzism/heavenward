@@ -1,26 +1,12 @@
 import { CONFIG } from "./config";
-import {
-    BOSS_RAIDS,
-    RAID_TIERS,
-    bossRaidDef,
-    type BossNpc,
-    type BossRaidDef,
-    type NpcMeeting,
-} from "./definitions/raids";
-import { addInjury } from "./effects";
 import { addItems } from "./inventory";
-import {
-    generateOffer,
-    offerEnemy,
-    rollDrops,
-    runRounds,
-    unlockRaid,
-    type RaidReport,
-} from "./raids";
 import { createRng, type Rng } from "./rng";
 import { cultivationRate } from "./simulate";
 import type { ExplorationState, GameState } from "./types"
-import { REGIONS, SECTS, regionName, sectDef, type SectDef, type SectEnvoy } from "./definitions/sects";
+import { BOSS_RAIDS, RAID_TIERS, bossRaidDef, type BossNpc, type BossRaidDef, type NpcMeeting } from "./definitions/raids";
+import { startBattle } from "./combat";
+import { unlockRaid } from "./raids";
+import { regionName, sectDef, type SectDef, type SectEnvoy } from "./definitions/sects";
 import { discoverSects, undiscoveredSects } from "./sects";
 
 type Reward = { id: string; amount: number };
@@ -56,7 +42,6 @@ export interface ExploreReport {
     title: string;
     text: string;
     rewards: Reward[];
-    fight: RaidReport | null;
 }
 
 export interface ExploreOutcome {
@@ -70,6 +55,7 @@ export function emptyExplorationState(seed: number): ExplorationState {
 
 export function exploreBlockedReason(state: GameState, now: number): string | null {
     const { exploration } = state.player;
+    if (state.player.battle) return "You are in the middle of a fight.";
     if (exploration.pending) return "Someone is waiting for your answer.";
     if (now < exploration.readyAt) {
         return `You are catching your breath (${Math.ceil((exploration.readyAt - now) / 1000)}s).`;
@@ -95,8 +81,7 @@ const makeReport = (
     title: string,
     text: string,
     rewards: Reward[] = [],
-    fight: RaidReport | null = null,
-): ExploreReport => ({ kind, title, text, rewards, fight });
+): ExploreReport => ({ kind, title, text, rewards });
 
 export function explore(state: GameState, now: number, nextSeed: number): ExploreOutcome | null {
     if (exploreBlockedReason(state, now) !== null) return null;
@@ -167,41 +152,11 @@ export function explore(state: GameState, now: number, nextSeed: number): Explor
 
     switch (pickEvent(rng)) {
         case "enemy": {
-            const tierIndex = rng() < 0.6 ? 0 : 1;
-            const tier = RAID_TIERS[tierIndex];
-            const foe = offerEnemy(state, generateOffer(exploration.seed, tier, tierIndex));
-            const outcome = runRounds(state, [{ label: foe.name, enemy: foe }], rng);
-            const victory = outcome.result === "victory";
-            const rewards = victory ? rollDrops(state, tier, foe, rng) : [];
-            let next = rewards.length > 0 ? addItems(state, rewards) : state;
-            if (outcome.injury) next = addInjury(next, outcome.injury);
-            let mapText = "";
-            if (victory && rng() < CONFIG.mapDropChance) {
-                const regions = REGIONS.filter((r) => undiscoveredSects(state).some((s) => s.region === r.id));
-                if (regions.length > 0) {
-                    const region = regions[Math.floor(rng() * regions.length)];
-                    next = discoverSects(next, SECTS.filter((s) => s.region === region.id).map((s) => s.id));
-                    mapText = `The fallen enemy carried a map of the ${region.name}. Every sect there is now marked.`;
-                }
-            }
-
-            const fight: RaidReport = {
-                title: `Ambush: ${foe.name}`,
-                kind: "generated",
-                result: outcome.result,
-                roundsCleared: outcome.roundsCleared,
-                totalRounds: 1,
-                events: outcome.events,
-                seed: exploration.seed,
-                rewards,
-                injury: outcome.injury,
-                intro: null,
-                ending: null,
-            };
-            return {
-                state: settle(next),
-                report: makeReport("enemy", "An ambush!", mapText, rewards, fight),
-            };
+            const tier = RAID_TIERS[rng() < 0.6 ? 0 : 1];
+            const target = { kind: "generated" as const, tier: tier.id, seed: exploration.seed };
+            const fight = startBattle(settle(state), target, 0);
+            if (!fight) return { state: settle(state), report: makeReport("quiet", "A quiet road", QUIET_LINES[0]) };
+            return { state: fight, report: makeReport("enemy", "An ambush!", "Something blocks your path.") };
         }
         case "resource": {
             const element = root.elements[Math.floor(rng() * root.elements.length)];

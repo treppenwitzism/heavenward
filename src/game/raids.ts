@@ -24,7 +24,7 @@ import type { GameState, RaidState } from "./types";
 
 
 export type RaidTarget =
-  | { kind: "generated"; tier: RaidTier }
+  | { kind: "generated"; tier: RaidTier; seed?: number }
   | { kind: "boss"; id: string };
 
 export interface RaidReport {
@@ -224,9 +224,9 @@ export function resolveRaid(state: GameState, target: RaidTarget): ResolvedRaid 
   }
   const index = RAID_TIERS.findIndex((t) => t.id === target.tier);
   const tier = RAID_TIERS[index];
-  const foe = offerEnemy(state, generateOffer(state.player.raids.offerSeed, tier, index));
+  const foe = offerEnemy(state, generateOffer(target.seed ?? state.player.raids.offerSeed, tier, index));
   return {
-    title: `${tier.name} raid: ${foe.name}`,
+    title: target.seed !== undefined ? `Ambush: ${foe.name}` : `${tier.name} raid: ${foe.name}`,
     kind: "generated",
     rounds: [{ label: foe.name, enemy: foe }],
     boss: null,

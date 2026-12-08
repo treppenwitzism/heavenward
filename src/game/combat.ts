@@ -9,11 +9,12 @@ import { addInjury } from "./effects";
 import { addItems, itemCount, spendItems, type ItemAmount } from "./inventory";
 import { playerCombatant, raidBlockedReason, resolveRaid, rollDrops, type RaidTarget } from "./raids";
 import { createRng, type Rng } from "./rng";
-import { recordSectProgress } from "./sects";
+import { recordSectProgress, discoverSects, undiscoveredSects } from "./sects";
 import type { GameState, RaidState } from "./types";
 import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
 import { battleQiPool, battleQiRegen } from "./battleQi";
 import { externalPowerContribution, externalTier } from "./externalTechniques";
+import { REGIONS, SECTS } from "./definitions/sects";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -38,6 +39,7 @@ export interface BattleSummary {
   roundsCleared: number;
   totalRounds: number;
   ending: string | null;
+  note: string | null;
 }
 
 export interface BattleState {
@@ -82,6 +84,7 @@ const STALEMATE_TURNS = Math.ceil(CONFIG.battleTurnLimit / 2);
 
 const foeOf = (b: BattleState): RaidEnemy => b.rounds[b.roundIndex].enemy;
 const foeHpMax = (b: BattleState): number => maxHp(foeOf(b).power);
+const isAmbush = (target: RaidTarget): boolean => target.kind === "generated" && target.seed !== undefined;
 
 function emit(b: BattleState, kind: BattleEventKind, text: string, speaker?: string): void {
   b.log.push({
@@ -178,7 +181,7 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
     target,
     rounds,
     roundIndex: 0,
-    seed: state.player.raids.offerSeed,
+    seed: target.kind === "generated" && target.seed !== undefined ? target.seed : state.player.raids.offerSeed,
     nextOfferSeed: nextOfferSeed | 0,
     turn: 0,
     qiSpent: 0,
@@ -281,12 +284,21 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   }
   const injury = injuryFor(b, outcome);
 
+  let note: string | null = null;
   let next = rewards.length > 0 ? addItems(state, rewards) : state;
   if (injury) next = addInjury(next, injury);
+  if (outcome === "victory" && isAmbush(b.target) && rng() < CONFIG.mapDropChance) {
+    const regions = REGIONS.filter((r) => undiscoveredSects(state).some((s) => s.region === r.id));
+    if (regions.length > 0) {
+      const region = regions[Math.floor(rng() * regions.length)];
+      next = discoverSects(next, SECTS.filter((s) => s.region === region.id).map((s) => s.id));
+      note = `The fallen enemy carried a map of the ${region.name}. Every sect there is now marked.`;
+    }
+  }
 
   next = { ...next, player: { ...next.player, qi: Math.max(0, next.player.qi - b.qiSpent) } };
   const raids: RaidState = { ...next.player.raids };
-  if (outcome !== "fled") raids.offerSeed = b.nextOfferSeed | 0;
+  if (outcome !== "fled" && !isAmbush(b.target)) raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
     raids.unlocked = raids.unlocked.filter((id) => id !== boss.id);
     raids.cleared = [...raids.cleared, boss.id];
@@ -301,6 +313,7 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
     roundsCleared: outcome === "victory" ? b.rounds.length : b.roundIndex,
     totalRounds: b.rounds.length,
     ending: boss && outcome !== "fled" ? (outcome === "victory" ? boss.story.victory : boss.story.defeat) : null,
+    note,
   };
   return { ...next, player: { ...next.player, battle: b } };
 }

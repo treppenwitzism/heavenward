@@ -5,7 +5,6 @@ import {
   type ExploreReport,
 } from "../game/exploration";
 import type { GameState } from "../game/types";
-import { RaidReportPanel } from "./RaidReportPanel";
 import { ItemList } from "./Labels";
 
 interface Props {
@@ -71,16 +70,7 @@ export function ExplorationScreen({
         </section>
       )}
 
-      {report?.fight && report.text && (
-        <section className="panel">
-          <p>{report.text}</p>
-        </section>
-      )}
-      {report?.fight && (
-        <RaidReportPanel key={report.fight.seed} report={report.fight} onClose={onDismiss} />
-      )}
-
-      {report && !report.fight && report.kind !== "npc" && report.kind !== "sect" && (
+      {report && report.kind !== "npc" && report.kind !== "sect" && (
         <section className="panel">
           <h2>{report.title}</h2>
           <p>{report.text}</p>

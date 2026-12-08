@@ -130,6 +130,7 @@ export function BattleScreen({ battle, state, onAct, onLeave }: Props) {
                   <Icon group="stats" id={`injury_${summary.injury}`} size={16} /> You were injured ({summary.injury}).
                 </p>
               )}
+              {summary.note && <p>{summary.note}</p>}
               {summary.ending && <p>{summary.ending}</p>}
               <button onClick={onLeave}>Continue</button>
             </div>

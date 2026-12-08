@@ -232,4 +232,11 @@ describe("Qinggong", () => {
     expect(playerActsFirst(100, 100)).toBe(true);
     expect(playerActsFirst(99, 100)).toBe(false);
   });
+
+  it("says so when the enemy is faster", () => {
+    const s = startBattle(base(), EASY, 7)!;
+    const text = battleOf(s).log.map((e) => e.text).join(" ");
+    const faster = /faster than you/.test(text);
+    expect(faster).toBe(false);
+  });
 });

@@ -130,10 +130,15 @@ function beginRound(b: BattleState, index: number): void {
   }
   const foe = round.enemy;
   const label = foe.title ? `${foe.name}, ${foe.title}` : foe.name;
+  const faster =
+    enemyQinggong(foe) > (b.player.qinggong ?? b.player.power)
+      ? ` ${foe.name} is faster and will act first.`
+      : "";
   emit(
     b,
     "round",
-    b.rounds.length > 1 ? `Round ${index + 1} of ${b.rounds.length}: ${round.label}` : `You face ${label}.`,
+    (b.rounds.length > 1 ? `Round ${index + 1} of ${b.rounds.length}: ${round.label}` : `You face ${label}.`) +
+    faster,
   );
   if (foe.dialogue?.start) emit(b, "dialogue", foe.dialogue.start, foe.name);
 }

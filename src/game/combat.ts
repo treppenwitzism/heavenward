@@ -13,7 +13,7 @@ import { recordSectProgress, discoverSects, undiscoveredSects } from "./sects";
 import type { GameState, RaidState } from "./types";
 import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
 import { battleQiPool, battleQiRegen } from "./battleQi";
-import { externalPowerContribution, externalTier } from "./externalTechniques";
+import { externalPowerContribution, artName, artQiCost, artTier, upgradesOf } from "./externalTechniques";
 import { REGIONS, SECTS } from "./definitions/sects";
 
 export type BattleAction =
@@ -72,6 +72,7 @@ export interface BattleState {
   newFrom: number;
   result: BattleOutcome | null;
   summary: BattleSummary | null;
+  artUses: Record<string, number>;
 }
 
 const THRESHOLDS = [
@@ -159,16 +160,18 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
   const combatant = playerCombatant(state);
   const arts: BattleArt[] = state.player.external.equipped.map((id) => {
     const def = externalTechniqueDef(id);
-    const gap = Math.max(0, state.player.realmIndex - externalTier(def));
+    const upgrades = upgradesOf(state.player, id);
+    const gap = Math.max(0, state.player.realmIndex - artTier(state.player, def));
     return {
       id,
-      name: def.name,
+      name: artName(state.player, def),
       element: def.element,
       multiplier:
         CONFIG.battleArtMultiplier *
+        (1 + CONFIG.artUpgradeDamageStep * upgrades) *
         (1 + externalPowerContribution(state.player, def)) *
         CONFIG.battleArtDecay ** gap,
-      cost: def.qiCost,
+      cost: artQiCost(state.player, def),
       gap,
     };
   });
@@ -185,6 +188,7 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
     nextOfferSeed: nextOfferSeed | 0,
     turn: 0,
     qiSpent: 0,
+    artUses: {},
     roundTurns: 0,
     canFlee: target.kind === "generated",
     player: {
@@ -297,6 +301,9 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   }
 
   next = { ...next, player: { ...next.player, qi: Math.max(0, next.player.qi - b.qiSpent) } };
+  const uses = { ...next.player.external.uses };
+  for (const [id, n] of Object.entries(b.artUses ?? {})) uses[id] = (uses[id] ?? 0) + n;
+  next = { ...next, player: { ...next.player, external: { ...next.player.external, uses } } };
   const raids: RaidState = { ...next.player.raids };
   if (outcome !== "fled" && !isAmbush(b.target)) raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
@@ -365,6 +372,7 @@ export function battleAction(state: GameState, action: BattleAction): GameState 
       b.player.qi -= art.cost;
       b.qiSpent += art.cost;
       playerStrike(b, rng, `You use ${art.name}`, art.multiplier, art.element);
+      b.artUses = { ...b.artUses, [art.id]: (b.artUses?.[art.id] ?? 0) + 1 };
       break;
     }
     case "item": {

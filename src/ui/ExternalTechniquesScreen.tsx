@@ -7,8 +7,12 @@ import {
   externalLearnBlockedReason,
   externalLearnSpeed,
   externalPowerContribution,
-  externalTier,
   isAligned,
+  artName,
+  artQiCost,
+  artTier,
+  artUpgradeBlockedReason,
+  artUpgradeNeeds,
 } from "../game/externalTechniques";
 import type { GameState } from "../game/types";
 import { formatTime } from "./format";
@@ -20,9 +24,10 @@ interface Props {
   onLearn: (id: string) => void;
   onEquip: (id: string) => void;
   onUnequip: (id: string) => void;
+  onUpgrade: (id: string) => void;
 }
 
-export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }: Props) {
+export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip, onUpgrade }: Props) {
   const { external } = state.player;
   const slots = CONFIG.externalTechniqueSlots;
   const full = external.equipped.length >= slots;
@@ -53,20 +58,24 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
         const speed = externalLearnSpeed(state.player, def);
         const remaining = formatTime((def.learnSeconds - progress) / speed);
         const power = externalPowerContribution(state.player, def);
-        const tier = externalTier(def);
+        const tier = artTier(state.player, def);
         const gap = Math.max(0, state.player.realmIndex - tier);
         const strength = CONFIG.battleArtDecay ** gap;
+        const needs = artUpgradeNeeds(state.player, def);
+        const upgradeBlocked = artUpgradeBlockedReason(state, def);
+        const upgrading = external.upgradingId === def.id;
+        const refineLeft = formatTime((needs.seconds - (external.upgradeProgress?.[def.id] ?? 0)) / speed);
 
         return (
           <section className="panel" key={def.id}>
-            <h2>{def.name}</h2>
+            <h2>{artName(state.player, def)}</h2>
             <p>
               {def.rarity} · <WeaponLabel id={def.weapon} /> ·{" "}
               {def.element ? <ElementLabel id={def.element} /> : "Neutral"} · Power +
               {(power * 100).toFixed(1)}%
             </p>
             <p>
-              {REALMS[tier].name} art · Costs {def.qiCost} Qi
+              {REALMS[tier].name} art · Costs {artQiCost(state.player, def)} Qi
               {gap > 0 && (
                 <span className="blocked">
                   {" "}
@@ -100,6 +109,20 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
                 ) : (
                   <button onClick={() => onLearn(def.id)}>
                     {progress > 0 ? "Resume learning" : "Learn"} ({remaining})
+                  </button>
+                )}
+              </>
+            )}
+            {learned && (
+              <>
+                {upgrading ? (
+                  <p>Refining… {refineLeft} left</p>
+                ) : upgradeBlocked ? (
+                  <p className="blocked">Refine to {REALMS[needs.targetTier]?.name ?? "—"} tier: {upgradeBlocked}</p>
+                ) : (
+                  <button onClick={() => onUpgrade(def.id)}>
+                    Refine to {REALMS[needs.targetTier].name} tier ({needs.stones} spirit stones,{" "}
+                    {formatTime(needs.seconds / speed)})
                   </button>
                 )}
               </>

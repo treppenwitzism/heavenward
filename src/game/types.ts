@@ -43,6 +43,10 @@ export interface ExternalTechniqueState {
     equipped: string[];
     learningId: string | null;
     progress: Record<string, number>;
+    tiers?: Record<string, number>;          
+    uses?: Record<string, number>;          
+    upgradingId?: string | null;         
+    upgradeProgress?: Record<string, number>; 
 }
 
 export interface ActiveEffect {
@@ -76,7 +80,7 @@ export interface PlayerState {
     raids: RaidState;
     exploration: ExplorationState;
     sects: SectsState;
-    battle: BattleState | null; 
+    battle: BattleState | null;
 }
 
 export interface MetaState {

@@ -91,6 +91,7 @@ export default function App() {
               onLearn={game.learnArt}
               onEquip={game.equipArt}
               onUnequip={game.unequipArt}
+              onUpgrade={game.upgradeArt}
             />
           )}
           {tab === "inventory" && (

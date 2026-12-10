@@ -55,4 +55,11 @@ export const CONFIG = {
     battleQiFraction: 0.016,        // pool = this × accumulated Qi, from that realm on
     battleQiRegenFraction: 0.05,    // regained per turn: this × pool × (your Qi/s ÷ your realm's baseline Qi/s)
     battleArtDecay: 0.75,           // an art's damage is multiplied by this for each realm you have outgrown it
+    artUpgradeStones: 100,          // × raidRewardRealmMultiplier ^ target tier
+    artUpgradeTimeFactor: 2,        // × learn time × (upgrade number)
+    artUpgradeMasteryPerTier: 15,   // element arts need this × target tier
+    artUpgradeUses: 25,             // battle uses needed, × (upgrade number)
+    artUpgradePowerGrowth: 1.5,     // passive Power bonus per upgrade
+    artUpgradeDamageStep: 0.25,     // active damage bonus per upgrade
+    artUpgradeCostFactor: 4,        // Qi cost per upgrade
 } as const;

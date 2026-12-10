@@ -30,6 +30,7 @@ import {
     refreshSectTasks,
 } from "../game/sects";
 import { battleAction, dismissBattle, startBattle, type BattleAction } from "../game/combat";
+import { startUpgradeExternal } from "../game/externalTechniques";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -151,6 +152,10 @@ export function useGame() {
     );
     const unequipArt = useCallback(
         (id: string) => applyAction((s) => unequipExternal(s, id)),
+        [applyAction],
+    );
+    const upgradeArt = useCallback(
+        (id: string) => applyAction((s) => startUpgradeExternal(s, id)),
         [applyAction],
     );
     const equipGear = useCallback(
@@ -343,5 +348,6 @@ export function useGame() {
         beginBattle,
         act,
         leaveBattle,
+        upgradeArt,
     };
 }

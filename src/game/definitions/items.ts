@@ -45,13 +45,17 @@ function gear(
     powerBonus: number,
     minRealmId: string,
     flavor: string,
+    qinggong?: number,
 ): ItemDef {
     return {
         id,
         name,
         category: "equipment",
-        description: `${flavor} +${Math.round(powerBonus * 100)}% Power.`,
+        description:
+            `${flavor} +${Math.round(powerBonus * 100)}% Power.` +
+            (qinggong ? ` +${Math.round(qinggong * 100)}% Qinggong.` : ""),
         equip: { slot, powerBonus, minRealmId },
+        ...(qinggong ? { qinggong } : {}),
     };
 }
 
@@ -82,7 +86,6 @@ export const ITEMS: readonly ItemDef[] = [
         category: "consumable",
         description: "Restores 10 Spirit.",
         use: { kind: "spirit", amount: 10 },
-        qinggong: 0.15,
     },
     {
         id: "mending_pill",
@@ -97,11 +100,13 @@ export const ITEMS: readonly ItemDef[] = [
     gear("azure_pillar_spear", "Azure Pillar Spear", "weapon", 0.2, "core_formation", "A spear that hums with river Qi."),
     gear("linen_robe", "Linen Robe", "attire", 0.04, "qi_refining", "Simple robes worn by new disciples."),
     gear("beast_hide_armor", "Beast Hide Armor", "attire", 0.1, "foundation", "Cured hide from a spirit beast."),
-    gear("spirit_silk_robe", "Spirit Silk Robe", "attire", 0.16, "core_formation", "Woven silk that turns aside blows."),
+    gear("spirit_silk_robe", "Spirit Silk Robe", "attire", 0.16, "core_formation", "Woven silk that turns aside blows.", 0.12),
     gear("jade_bracelet", "Jade Bracelet", "accessory", 0.05, "qi_refining", "A smooth jade band."),
     gear("spirit_jade_ring", "Spirit Jade Ring", "accessory", 0.1, "foundation", "A ring that steadies the breath."),
     gear("spirit_gathering_pendant", "Spirit Gathering Pendant", "treasure", 0.08, "foundation", "Draws loose Qi toward its wearer."),
     gear("ancient_relic_shard", "Ancient Relic Shard", "treasure", 0.15, "core_formation", "A fragment of something very old."),
+    gear("saint_resting_blade", "Saint's Resting Blade", "weapon", 0.14, "foundation", "A sword that has not left its sheath in a century."),
+    gear("iron_monk_robe", "Iron Monk's Robe", "attire", 0.12, "foundation", "Heavy robes, worn thin at the knees from long kneeling."),
 ];
 
 export function itemDef(id: string): ItemDef {

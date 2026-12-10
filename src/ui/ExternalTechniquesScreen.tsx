@@ -7,11 +7,13 @@ import {
   externalLearnBlockedReason,
   externalLearnSpeed,
   externalPowerContribution,
+  externalTier,
   isAligned,
 } from "../game/externalTechniques";
 import type { GameState } from "../game/types";
 import { formatTime } from "./format";
 import { ElementLabel, WeaponLabel } from "./Labels";
+import { REALMS } from "../game/definitions/realms";
 
 interface Props {
   state: GameState;
@@ -35,7 +37,10 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
             ? external.equipped.map((id) => externalTechniqueDef(id).name).join(", ")
             : "None"}
         </p>
-        <p>Equipped arts add to your Power Level and are used in rotation in battle.</p>
+        <p>
+          Equipped arts add to your Power Level. In battle you choose when to use them, and each use
+          costs Qi. An art loses strength once you outgrow its realm.
+        </p>
       </section>
 
       {EXTERNAL_TECHNIQUES.map((def) => {
@@ -48,6 +53,9 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
         const speed = externalLearnSpeed(state.player, def);
         const remaining = formatTime((def.learnSeconds - progress) / speed);
         const power = externalPowerContribution(state.player, def);
+        const tier = externalTier(def);
+        const gap = Math.max(0, state.player.realmIndex - tier);
+        const strength = CONFIG.battleArtDecay ** gap;
 
         return (
           <section className="panel" key={def.id}>
@@ -56,6 +64,15 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip }:
               {def.rarity} · <WeaponLabel id={def.weapon} /> ·{" "}
               {def.element ? <ElementLabel id={def.element} /> : "Neutral"} · Power +
               {(power * 100).toFixed(1)}%
+            </p>
+            <p>
+              {REALMS[tier].name} art · Costs {def.qiCost} Qi
+              {gap > 0 && (
+                <span className="blocked">
+                  {" "}
+                  · Outgrown by {gap} realm{gap === 1 ? "" : "s"}: {Math.round(strength * 100)}% damage
+                </span>
+              )}
             </p>
             {isAligned(state.player, def) && (
               <p>Matches your Root Bone — learns ×{speed.toFixed(2)} speed</p>

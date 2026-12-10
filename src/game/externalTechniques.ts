@@ -7,6 +7,7 @@ import { ELEMENTS, rootBoneTier } from "./definitions/innate";
 import { REALMS } from "./definitions/realms";
 import type { ExternalTechniqueState, GameState, PlayerState } from "./types";
 
+
 export function emptyExternalState(): ExternalTechniqueState {
   return { learned: [], equipped: [], learningId: null, progress: {} };
 }

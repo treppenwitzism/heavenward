@@ -121,6 +121,8 @@ export default function App() {
               onDismiss={game.dismissExploreReport}
               onDevReset={game.devResetExploreCooldown}
               onDevLock={game.devLockRaids}
+              onEnterRealm={game.enterRealm}
+              onDevRealms={game.devFindRealms}
             />
           )}
           {tab === "sects" && <SectsScreen state={state} game={game} />}

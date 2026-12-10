@@ -21,11 +21,14 @@ import { addItems, type ItemAmount } from "./inventory";
 import { powerLevel, realmPower } from "./power";
 import { createRng, type Rng } from "./rng";
 import type { GameState, RaidState } from "./types";
+import { inheritanceDef } from "./definitions/inheritance";
+import { realmBlockedReason } from "./inheritance";
 
 
 export type RaidTarget =
   | { kind: "generated"; tier: RaidTier; seed?: number }
-  | { kind: "boss"; id: string };
+  | { kind: "boss"; id: string }
+  | { kind: "realm"; id: string; path: string };
 
 export interface RaidReport {
   title: string;
@@ -96,6 +99,7 @@ export function rollDrops(state: GameState, tier: TierDef, foe: RaidEnemy, rng: 
 // ---- Boss raids ----
 
 export function raidBlockedReason(state: GameState, target: RaidTarget): string | null {
+  if (target.kind === "realm") return realmBlockedReason(state, target.id);
   if (target.kind === "generated") return null;
   const boss = bossRaidDef(target.id);
   const { raids, realmIndex } = state.player;
@@ -218,6 +222,11 @@ export interface ResolvedRaid {
 }
 
 export function resolveRaid(state: GameState, target: RaidTarget): ResolvedRaid {
+  if (target.kind === "realm") {
+    const realm = inheritanceDef(target.id);
+    const path = realm.paths.find((p) => p.id === target.path) ?? realm.paths[0];
+    return { title: realm.name, kind: "solo", rounds: [...realm.trial, ...path.rounds], boss: null, tier: null };
+  }
   if (target.kind === "boss") {
     const boss = bossRaidDef(target.id);
     return { title: boss.name, kind: boss.type, rounds: boss.rounds, boss, tier: null };

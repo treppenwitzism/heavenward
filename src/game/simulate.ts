@@ -7,6 +7,7 @@ import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
 import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
+import { inheritanceOf } from "./inheritance";
 
 export interface SimulationResult {
   state: GameState;
@@ -22,6 +23,7 @@ export function cultivationRate(state: GameState): number {
   const foundationRate = foundationRateMultiplier(breakthroughs);
   const spiritRate = spiritRateMultiplier(spirit);
   const effectRate = effectQiMultiplier(effects);
+  const legacyRate = 1 + inheritanceOf(state.player).bonuses.qiRate;
   return (
     CONFIG.qiBaseRate *
     rootRate *
@@ -29,6 +31,7 @@ export function cultivationRate(state: GameState): number {
     realmRate *
     foundationRate *
     spiritRate *
+    legacyRate *
     effectRate
   );
 }

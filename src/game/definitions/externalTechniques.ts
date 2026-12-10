@@ -12,6 +12,7 @@ export interface ExternalTechniqueDef {
   learnSeconds: number;
   basePower: number;
   qiCost: number;
+  inheritanceOnly?: boolean;
 }
 
 function basicForm(weapon: WeaponId, name: string): ExternalTechniqueDef {
@@ -74,6 +75,19 @@ export const EXTERNAL_TECHNIQUES: readonly ExternalTechniqueDef[] = [
     learnSeconds: 2400,
     basePower: 0.2,
     qiCost: 30,
+  },
+  {
+    id: "saint_sword_echo",
+    name: "Saint's Echo Sword",
+    rarity: "rare",
+    weapon: "sword",
+    element: null,
+    minRealmId: "foundation",
+    minMastery: 0,
+    learnSeconds: 1,
+    basePower: 0.35,
+    qiCost: 45,
+    inheritanceOnly: true,
   },
 ];
 

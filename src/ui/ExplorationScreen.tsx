@@ -6,6 +6,8 @@ import {
 } from "../game/exploration";
 import type { GameState } from "../game/types";
 import { ItemList } from "./Labels";
+import { inheritanceDef } from "../game/definitions/inheritance";
+import { inheritanceOf, realmBlockedReason } from "../game/inheritance";
 
 interface Props {
   state: GameState;
@@ -16,6 +18,8 @@ interface Props {
   onDismiss: () => void;
   onDevReset: () => void;
   onDevLock: () => void;
+  onEnterRealm: (id: string, path: string) => void;
+  onDevRealms: () => void;
 }
 
 export function ExplorationScreen({
@@ -27,11 +31,15 @@ export function ExplorationScreen({
   onDismiss,
   onDevReset,
   onDevLock,
+  onEnterRealm,
+  onDevRealms
 }: Props) {
   const encounter = currentEncounter(state);
   const invite = currentSectInvite(state);
   const waiting = encounter !== null || invite !== null;
   const blocked = exploreBlockedReason(state, state.meta.lastSimulatedAt);
+  const inheritance = inheritanceOf(state.player);
+  const realms = inheritance.found.filter((id) => !inheritance.cleared.includes(id)).map(inheritanceDef);
 
   return (
     <main className="screen">
@@ -70,6 +78,33 @@ export function ExplorationScreen({
         </section>
       )}
 
+      {realms.length > 0 && !waiting && (
+        <section className="panel">
+          <h2>Inheritance Realms</h2>
+          {realms.map((realm) => {
+            const blocked = realmBlockedReason(state, realm.id);
+            return (
+              <div key={realm.id}>
+                <h3>{realm.name}</h3>
+                <p>{realm.intro}</p>
+                {blocked ? (
+                  <p className="blocked">{blocked}</p>
+                ) : (
+                  <>
+                    <p>Choose one trial. You cannot flee, and the path you leave is lost for good.</p>
+                    {realm.paths.map((path) => (
+                      <p key={path.id}>
+                        <button onClick={() => onEnterRealm(realm.id, path.id)}>{path.label}</button> {path.text}
+                      </p>
+                    ))}
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      )}
+
       {report && report.kind !== "npc" && report.kind !== "sect" && (
         <section className="panel">
           <h2>{report.title}</h2>
@@ -95,6 +130,9 @@ export function ExplorationScreen({
           </button>{" "}
           <button className="dev" onClick={onDevLock}>
             Lock all boss raids and reset NPC meetings (dev only)
+          </button>
+          <button className="dev" onClick={onDevRealms}>
+            Find all inheritance realms (dev only)
           </button>
         </>
       )}

@@ -62,6 +62,8 @@ export function externalLearnBlockedReason(
   const { external, realmIndex, elementalMastery } = state.player;
   if (external.learned.includes(def.id)) return "Already learned";
 
+  if (def.inheritanceOnly) return "Found only in an Inheritance Realm";
+
   const requiredRealm = REALMS.findIndex((r) => r.id === def.minRealmId);
   if (realmIndex < requiredRealm) return `Requires ${REALMS[requiredRealm].name}`;
 

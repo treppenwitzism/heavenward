@@ -43,10 +43,10 @@ export interface ExternalTechniqueState {
     equipped: string[];
     learningId: string | null;
     progress: Record<string, number>;
-    tiers?: Record<string, number>;          
-    uses?: Record<string, number>;          
-    upgradingId?: string | null;         
-    upgradeProgress?: Record<string, number>; 
+    tiers?: Record<string, number>;
+    uses?: Record<string, number>;
+    upgradingId?: string | null;
+    upgradeProgress?: Record<string, number>;
 }
 
 export interface ActiveEffect {
@@ -81,6 +81,7 @@ export interface PlayerState {
     exploration: ExplorationState;
     sects: SectsState;
     battle: BattleState | null;
+    inheritance?: InheritanceState;
 }
 
 export interface MetaState {
@@ -128,4 +129,10 @@ export interface ExplorationState {
     readyAt: number;
     pending: PendingEncounter | null;
     meetings: Record<string, number>;
+}
+
+export interface InheritanceState {
+    found: string[];
+    cleared: string[];
+    bonuses: { qiRate: number; qinggong: number };
 }

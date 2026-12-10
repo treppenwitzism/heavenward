@@ -31,6 +31,8 @@ import {
 } from "../game/sects";
 import { battleAction, dismissBattle, startBattle, type BattleAction } from "../game/combat";
 import { startUpgradeExternal } from "../game/externalTechniques";
+import { INHERITANCE_REALMS } from "../game/definitions/inheritance";
+import { discoverRealm } from "../game/inheritance";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -309,6 +311,16 @@ export function useGame() {
         void saveGame(next);
     }, []);
 
+    const enterRealm = useCallback(
+        (id: string, path: string) =>
+            applyAction((s) => startBattle(s, { kind: "realm", id, path }, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+    const devFindRealms = useCallback(
+        () => applyAction((s) => INHERITANCE_REALMS.reduce((acc, r) => discoverRealm(acc, r.id), s)),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -349,5 +361,7 @@ export function useGame() {
         act,
         leaveBattle,
         upgradeArt,
+        enterRealm,
+        devFindRealms,
     };
 }

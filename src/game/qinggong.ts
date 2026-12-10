@@ -1,8 +1,9 @@
 import { CONFIG } from "./config";
 import { ITEMS } from "./definitions/items";
 import type { RaidEnemy } from "./definitions/raids";
-import { powerLevel } from "./power"; 
+import { powerLevel } from "./power";
 import type { GameState } from "./types";
+import { inheritanceOf } from "./inheritance";
 
 function gearBonus(state: GameState): number {
   let sum = 0;
@@ -13,7 +14,11 @@ function gearBonus(state: GameState): number {
 }
 
 export function playerQinggong(state: GameState): number {
-  return powerLevel(state).base * CONFIG.qinggongFactor * (1 + gearBonus(state));
+  return (
+    powerLevel(state).base *
+    CONFIG.qinggongFactor *
+    (1 + gearBonus(state) + inheritanceOf(state.player).bonuses.qinggong)
+  );
 }
 
 export const enemyQinggong = (foe: RaidEnemy): number => foe.power * (foe.qinggong ?? 1);

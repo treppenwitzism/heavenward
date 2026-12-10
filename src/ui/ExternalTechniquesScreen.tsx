@@ -48,7 +48,7 @@ export function ExternalTechniquesScreen({ state, onLearn, onEquip, onUnequip, o
         </p>
       </section>
 
-      {EXTERNAL_TECHNIQUES.map((def) => {
+      {EXTERNAL_TECHNIQUES.filter((d) => !d.inheritanceOnly || external.learned.includes(d.id)).map((def) => {
         const learned = external.learned.includes(def.id);
         const isEquipped = external.equipped.includes(def.id);
         const isLearning = external.learningId === def.id;

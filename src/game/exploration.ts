@@ -8,6 +8,7 @@ import { startBattle } from "./combat";
 import { unlockRaid } from "./raids";
 import { regionName, sectDef, type SectDef, type SectEnvoy } from "./definitions/sects";
 import { discoverSects, undiscoveredSects } from "./sects";
+import { discoverableRealms, discoverRealm } from "./inheritance";
 
 type Reward = { id: string; amount: number };
 
@@ -195,6 +196,14 @@ export function explore(state: GameState, now: number, nextSeed: number): Explor
             };
         }
         case "inheritance": {
+            const options = discoverableRealms(state);
+            if (options.length > 0) {
+                const realm = options[Math.floor(rng() * options.length)];
+                return {
+                    state: settle(discoverRealm(state, realm.id)),
+                    report: makeReport("inheritance", realm.name, realm.entrance),
+                };
+            }
             const rewards: Reward[] = [
                 { id: "ancient_relic_shard", amount: 1 },
                 { id: "spirit_stone", amount: 150 * scale },

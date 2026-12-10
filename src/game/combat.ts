@@ -15,6 +15,7 @@ import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qi
 import { battleQiPool, battleQiRegen } from "./battleQi";
 import { externalPowerContribution, artName, artQiCost, artTier, upgradesOf } from "./externalTechniques";
 import { REGIONS, SECTS } from "./definitions/sects";
+import { grantLegacy, realmPath } from "./inheritance";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -280,15 +281,20 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   b.enemyHp = Math.max(0, b.enemyHp);
 
   const { boss, tier } = resolveRaid(state, b.target);
+  const realmTarget = b.target.kind === "realm" ? b.target : null;
+  let note: string | null = null;
+  let realmEnding: string | null = null;
   const rng = createRng(b.seed ^ 0x5bd1e995);
   let rewards: ItemAmount[] = [];
   if (outcome === "victory") {
     if (boss) rewards = [...boss.rewards, ...(state.player.raids.bounties[boss.id] ?? [])];
-    else if (tier) rewards = rollDrops(state, tier, b.rounds[0].enemy, rng);
+    else if (realmTarget) {
+      const { realm, path } = realmPath(realmTarget);
+      rewards = [...realm.materials, ...path.legacy.items];
+    } else if (tier) rewards = rollDrops(state, tier, b.rounds[0].enemy, rng);
   }
   const injury = injuryFor(b, outcome);
 
-  let note: string | null = null;
   let next = rewards.length > 0 ? addItems(state, rewards) : state;
   if (injury) next = addInjury(next, injury);
   if (outcome === "victory" && isAmbush(b.target) && rng() < CONFIG.mapDropChance) {
@@ -304,8 +310,15 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   const uses = { ...next.player.external.uses };
   for (const [id, n] of Object.entries(b.artUses ?? {})) uses[id] = (uses[id] ?? 0) + n;
   next = { ...next, player: { ...next.player, external: { ...next.player.external, uses } } };
+  if (outcome === "victory" && realmTarget) {
+    const { realm, path } = realmPath(realmTarget);
+    const granted = grantLegacy(next, realm, path);
+    next = granted.state;
+    realmEnding = path.ending;
+    if (granted.lines.length > 0) note = granted.lines.join(" ");
+  }
   const raids: RaidState = { ...next.player.raids };
-  if (outcome !== "fled" && !isAmbush(b.target)) raids.offerSeed = b.nextOfferSeed | 0;
+  if (outcome !== "fled" && !isAmbush(b.target) && b.target.kind !== "realm") raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
     raids.unlocked = raids.unlocked.filter((id) => id !== boss.id);
     raids.cleared = [...raids.cleared, boss.id];
@@ -319,7 +332,7 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
     injury,
     roundsCleared: outcome === "victory" ? b.rounds.length : b.roundIndex,
     totalRounds: b.rounds.length,
-    ending: boss && outcome !== "fled" ? (outcome === "victory" ? boss.story.victory : boss.story.defeat) : null,
+    ending: boss && outcome !== "fled" ? (outcome === "victory" ? boss.story.victory : boss.story.defeat) : realmEnding,
     note,
   };
   return { ...next, player: { ...next.player, battle: b } };

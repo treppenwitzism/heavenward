@@ -407,3 +407,105 @@ button:focus-visible {
         max-height: 50vh;
     }
 }
+
+/* ---- Region map ---- */
+.app.map-open .pane-left {
+    display: none;
+}
+
+.map-layer {
+    position: absolute;
+    top: 3.5rem;
+    left: 0;
+    bottom: 0;
+    right: var(--pane-w);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    container-type: size;
+    background: #1b2230;
+}
+
+.map-canvas {
+    position: relative;
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    aspect-ratio: 16 / 9;
+    container-type: inline-size;
+    background-color: #3f6b3a;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
+}
+
+.map-regions {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 3;
+    display: flex;
+    gap: 0.25rem;
+}
+
+.map-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: calc(24 / 640 * 100cqw);
+    height: calc(24 / 640 * 100cqw);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    --tone: #d8c9a0;
+}
+
+.map-marker.tone-hostile {
+    --tone: #c4483f;
+}
+
+.map-marker.tone-special {
+    --tone: #e0b030;
+}
+
+.map-marker.tone-unknown {
+    --tone: #8a8a8a;
+}
+
+.map-diamond {
+    position: absolute;
+    inset: 15%;
+    transform: rotate(45deg);
+    background: var(--tone);
+    border: calc(2 / 640 * 100cqw) solid #1b2230;
+}
+
+.map-marker:hover {
+    filter: brightness(1.2);
+}
+
+.map-marker.selected .map-diamond {
+    box-shadow: 0 0 0 calc(2 / 640 * 100cqw) #fff;
+}
+
+.map-glyph {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: calc(11 / 640 * 100cqw);
+    color: #1b2230;
+    pointer-events: none;
+}
+
+.map-label {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 0.4em;
+    white-space: nowrap;
+    font-size: max(0.65rem, calc(9 / 640 * 100cqw));
+    color: #f3e6c4;
+    background: #8a2f2f;
+    border: 1px solid #5a1f1f;
+    pointer-events: none;
+}

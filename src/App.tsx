@@ -12,6 +12,10 @@ import { SectsScreen } from "./ui/SectsScreen";
 import { Scene } from "./ui/Scene";
 import { Icon } from "./ui/Icon";
 import { BattleScreen } from "./ui/BattleScreen";
+import { REGIONS, regionName } from "./game/definitions/sects";
+import { visibleLocations } from "./game/map";
+import { LocationPanel } from "./ui/LocationPanel";
+import { RegionMap } from "./ui/RegionMap";
 
 type Tab = "techniques" | "arts" | "inventory" | "character" | "raids" | "explore" | "sects";
 
@@ -30,15 +34,32 @@ export default function App() {
   const game = useGame();
   const { state } = game;
   const [tab, setTab] = useState<Tab | null>(null);
+  const [region, setRegion] = useState(REGIONS[0].id);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   if (!state) return <p className="loading">Loading…</p>;
   if (!state.meta.awakened) return <AwakeningScreen state={state} onBegin={game.awaken} />;
 
   const battle = state.player.battle;
+  const locations = visibleLocations(state, region);
+  const selected = locations.find((l) => l.id === selectedId) ?? null;
 
   return (
-    <div className="app">
+    <div className={`app${tab === "explore" ? " map-open" : ""}`}>
       <Scene />
+
+      {tab === "explore" && (
+        <RegionMap
+          locations={locations}
+          regionId={region}
+          selectedId={selected?.id ?? null}
+          onSelect={setSelectedId}
+          onRegion={(id) => {
+            setRegion(id);
+            setSelectedId(null);
+          }}
+        />
+      )}
 
       <nav className="tabs">
         {TABS.map(({ id, label, icon }) => (
@@ -123,6 +144,18 @@ export default function App() {
               onDevLock={game.devLockRaids}
               onEnterRealm={game.enterRealm}
               onDevRealms={game.devFindRealms}
+              regionName={regionName(region)}
+              locationPanel={
+                selected && (
+                  <LocationPanel
+                    state={state}
+                    location={selected}
+                    onBattle={game.beginBattle}
+                    onOpenSects={() => setTab("sects")}
+                    onClose={() => setSelectedId(null)}
+                  />
+                )
+              }
             />
           )}
           {tab === "sects" && <SectsScreen state={state} game={game} />}
@@ -130,6 +163,6 @@ export default function App() {
         </div>
       </div>
 
-    </div>
+    </div >
   );
 }

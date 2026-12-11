@@ -8,6 +8,7 @@ import type { GameState } from "../game/types";
 import { ItemList } from "./Labels";
 import { inheritanceDef } from "../game/definitions/inheritance";
 import { inheritanceOf, realmBlockedReason } from "../game/inheritance";
+import type { ReactNode } from "react";
 
 interface Props {
   state: GameState;
@@ -20,6 +21,8 @@ interface Props {
   onDevLock: () => void;
   onEnterRealm: (id: string, path: string) => void;
   onDevRealms: () => void;
+  regionName: string;
+  locationPanel?: ReactNode;
 }
 
 export function ExplorationScreen({
@@ -32,7 +35,9 @@ export function ExplorationScreen({
   onDevReset,
   onDevLock,
   onEnterRealm,
-  onDevRealms
+  onDevRealms,
+  regionName,
+  locationPanel,
 }: Props) {
   const encounter = currentEncounter(state);
   const invite = currentSectInvite(state);
@@ -44,14 +49,16 @@ export function ExplorationScreen({
   return (
     <main className="screen">
       <section className="panel">
-        <h1>Explore</h1>
-        <p>Wander the lands and see what you find. Who you meet, and what you answer, shapes what you can do.</p>
+        <h1>{regionName}</h1>
+        <p>Explore the region, or choose a place on the map. Who you meet, and what you answer, shapes what you can do.</p>
         {waiting ? null : blocked ? (
           <p className="blocked">{blocked}</p>
         ) : (
-          <button onClick={onExplore}>Explore</button>
+          <button onClick={onExplore}>Explore the region</button>
         )}
       </section>
+
+      {locationPanel}
 
       {encounter && (
         <section className="panel">

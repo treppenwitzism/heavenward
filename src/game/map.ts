@@ -15,7 +15,7 @@ import type { GameState } from "./types";
 
 export interface MapLocation {
   id: string;     // "<kind>:<ref>"
-  ref: string;  
+  ref: string;
   kind: LocationKind;
   tone: MarkerTone;
   region: string;
@@ -57,14 +57,15 @@ function isVisible(state: GameState, loc: Candidate): boolean {
 
 export function visibleLocations(state: GameState, regionId: string): MapLocation[] {
   const placed: MapLocation[] = candidates(regionId).map((c, i) => ({ ...c, ...(SPOTS[c.id] ?? gridSpot(i)) }));
+  const abodeId = `abode:${regionId}`;
   const abode: MapLocation = {
-    id: `abode:${regionId}`,
+    id: abodeId,
     ref: regionId,
     kind: "abode",
     tone: "peaceful",
     region: regionId,
     name: "Your Abode",
-    ...ABODE_SPOT,
+    ...(SPOTS[abodeId] ?? ABODE_SPOT),
   };
   return [abode, ...placed.filter((l) => isVisible(state, l))];
 }

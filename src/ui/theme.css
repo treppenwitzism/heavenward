@@ -654,3 +654,15 @@ button.map-marker:active:not(:disabled) {
         animation: none;
     }
 }
+
+.map-dev-output {
+    position: absolute;
+    left: calc(8 * var(--u) + 0.5rem);
+    bottom: calc(8 * var(--u) + 0.5rem);
+    z-index: 3;
+    width: 24rem;
+    max-width: 60%;
+    font-size: 0.7rem;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.7);
+}

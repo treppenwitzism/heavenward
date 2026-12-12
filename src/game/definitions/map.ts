@@ -18,7 +18,21 @@ export const REALM_REGION: Record<string, string> = {
   sword_saint_cave: "eastern_vale",
 };
 
-export const SPOTS: Record<string, MapSpot> = {};
+export const SPOTS: Record<string, MapSpot> = {
+  "sect:azure_cloud_pavilion": { x: 100, y: 86 },
+  "sect:iron_mountain_lodge": { x: 291, y: 132 },
+  "boss:crimson_ridge_chief": { x: 387, y: 37 },
+  "realm:sword_saint_cave": { x: 582, y: 199 },
+  "abode:eastern_vale": { x: 148, y: 230 },
+  "sect:verdant_spring_hall": { x: 185, y: 166 },
+  "sect:crimson_flame_sect": { x: 525, y: 98 },
+  "boss:black_pine_gang": { x: 501, y: 237 },
+  "abode:southern_wilds": { x: 313, y: 199 },
+  "abode:northern_peaks": { x: 495, y: 225 },
+  "boss:hollow_moon_sect": { x: 566, y: 146 },
+  "sect:frostpeak_order": { x: 372, y: 25 },
+  "sect:silent_blade_temple": { x: 146, y: 106 },
+};
 
 export const ABODE_SPOT: MapSpot = { x: 320, y: 320 };
 

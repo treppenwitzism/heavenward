@@ -83,6 +83,11 @@ Rules of thumb:
 - [ ] `src/assets/map/loc_camp.png`, 48x32
 - [ ] `src/assets/map/loc_abode.png`, 32x32 (default Abode, a small hut)
 
+### Map travel (Phase B)
+
+- [ ] `src/assets/map/char_marker.png`, 48x16: three 16x16 frames of character on the map (idle, walk 1, walk 2). Face right; the game flips it for left.
+- [ ] `src/assets/map/dest_marker.png`, 24x12: two 12x12 frames of a small destination flag, so it can blink.
+
 ### Priority 3: later
 
 - [ ] `src/assets/map/world_<id>.png`, 640x360 transparent region silhouettes in white (hover and select tint), one per region
@@ -95,11 +100,46 @@ Rules of thumb:
 - [ ] `src/assets/icons/items/mending_pill.png`
 - [ ] `src/assets/icons/items/saint_resting_blade.png`
 - [ ] `src/assets/icons/items/iron_monk_robe.png`
-- [ ] Screen border `src/assets/ui/frame.png` (96x96 sheet of 32x32 tiles), then enable its CSS
 
-## Roadmap (rough)
+## Roadmap
 
-- World and region maps, locations, and Abodes
-- Enemy AI pass
-- Art upgrades and more content
-- Heavenly Rankings (accounts, rankings, backend)
+Order matters: each phase builds on the one before.
+
+**Phase A: Screen layout**
+- [ ] Tabs move to a dock on the middle-right of the screen: icons only, expanding on hover to show titles
+- [ ] Opening a tab shows its panel on the left, covering about 75% of the screen, with the dock still visible
+- [ ] Cultivation becomes its own tab (using the Qi icon), so it can be closed to enjoy the scene
+- [ ] Explore tab layout with the map
+
+**Phase B: Travel on the map**
+- [ ] A character marker on the region map
+- [ ] Click a spot on the map and the character walks there over real time (speed tied to Qinggong)
+- [ ] Location actions only appear when the character is at that location
+- [ ] Abode: info, and rest to recover from injuries
+
+**Phase C: Sects, rebuilt around the map**
+- [ ] The Sects tab shows only your current sect and your status in it
+- [ ] Joining and interacting with sects happens at their map location
+- [ ] Spar ladder: outer disciple, then inner, core and Elder, each unlocked by beating the last (never the Sect Master)
+- [ ] Trade at sects you haven't joined (outsider prices, limited stock)
+- [ ] Joined sects: rank-ups also need victories over disciples of a set rank
+- [ ] Tasks, shop and contribution stay in the Sects tab, reached from the map location
+
+**Phase D: More places and actions**
+- [ ] Village or trade stop: trade, inn rest, rumours, bounty board
+- [ ] Cave, ruin or shrine: search, meditate, make an offering
+- [ ] Bandit camp or boss lair: challenge, parley, bribe
+- [ ] Physique (rolled at character creation) and the Comprehension stat it sets
+- [ ] Inheritance realm: study the entrance once (rare material, time and a Comprehension check)
+
+**Phase E: Consequences**
+- [ ] Eliminate a sect, with an irreversible-choice confirmation screen
+- [ ] Destroyed sects are gone for good, in the world and in the Sects tab
+
+**After that**
+- [ ] Region maps that reveal every location in a region, including bosses
+- [ ] World map and travel between regions
+- [ ] Enemy AI pass
+- [ ] Faction standing and the morality system (Saint or Deviant paths)
+- [ ] Martial competition invites
+- [ ] Heavenly Rankings (accounts, rankings, backend)

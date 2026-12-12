@@ -16,7 +16,7 @@ import {
     unequipExternal,
 } from "../game/externalTechniques";
 import { BOSS_RAIDS } from "../game/definitions/raids";
-import { runRaid, unlockRaid, type RaidReport, type RaidTarget } from "../game/raids";
+import { unlockRaid, type RaidTarget } from "../game/raids";
 import { answerSectInvite, answerNpc, explore, type ExploreReport } from "../game/exploration";
 import { SECTS } from "../game/definitions/sects";
 import {
@@ -96,8 +96,6 @@ export function useGame() {
 
     const [exploreReport, setExploreReport] = useState<ExploreReport | null>(null);
 
-    const [report, setReport] = useState<RaidReport | null>(null);
-
     const dismissOfflineSummary = useCallback(() => setOfflineSummary(null), []);
 
     const resetGame = useCallback(async () => {
@@ -106,7 +104,6 @@ export function useGame() {
         stateRef.current = fresh;
         setState(fresh);
         setOfflineSummary(null);
-        setReport(null);
         setExploreReport(null);
     }, []);
 
@@ -168,23 +165,6 @@ export function useGame() {
         (slot: EquipSlot) => applyAction((s) => unequipItem(s, slot)),
         [applyAction],
     );
-
-    const startRaid = useCallback((target: RaidTarget) => {
-        const current = stateRef.current;
-        if (!current) return;
-        const now = Date.now();
-        const { state: caughtUp } = simulate(current, now);
-        const outcome = runRaid(caughtUp, target, Math.floor(Math.random() * 2 ** 31));
-        if (!outcome) return;
-        const won = outcome.report.kind === "generated" && outcome.report.result === "victory";
-        const committed = won ? recordSectProgress(outcome.state, "hunt") : outcome.state;
-        stateRef.current = committed;
-        setState(committed);
-        setReport(outcome.report);
-        void saveGame(committed);
-    }, []);
-
-    const dismissReport = useCallback(() => setReport(null), []);
 
     const devUnlockRaids = useCallback(
         () => applyAction((s) => BOSS_RAIDS.reduce((acc, b) => unlockRaid(acc, b.id) ?? acc, s)),
@@ -311,11 +291,6 @@ export function useGame() {
         void saveGame(next);
     }, []);
 
-    const enterRealm = useCallback(
-        (id: string, path: string) =>
-            applyAction((s) => startBattle(s, { kind: "realm", id, path }, Math.floor(Math.random() * 2 ** 31))),
-        [applyAction],
-    );
     const devFindRealms = useCallback(
         () => applyAction((s) => INHERITANCE_REALMS.reduce((acc, r) => discoverRealm(acc, r.id), s)),
         [applyAction],
@@ -338,9 +313,6 @@ export function useGame() {
         unequipArt,
         equipGear,
         unequipGear,
-        report,
-        startRaid,
-        dismissReport,
         devUnlockRaids,
         exploreReport,
         exploreNow,
@@ -361,7 +333,6 @@ export function useGame() {
         act,
         leaveBattle,
         upgradeArt,
-        enterRealm,
         devFindRealms,
     };
 }

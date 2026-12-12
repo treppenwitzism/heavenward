@@ -6,7 +6,6 @@ import {
   generateOffer,
   offerEnemy,
   raidBlockedReason,
-  type RaidReport,
   type RaidTarget,
 } from "../game/raids";
 import type { GameState } from "../game/types";
@@ -14,13 +13,10 @@ import { Card, type Requirement } from "./Card";
 import { formatTime } from "./format";
 import { Icon } from "./Icon";
 import { ElementLabel, ItemList } from "./Labels";
-import { RaidReportPanel } from "./RaidReportPanel";
 
 interface Props {
   state: GameState;
-  report: RaidReport | null;
   onRaid: (target: RaidTarget) => void;
-  onDismissReport: () => void;
   onDevUnlock: () => void;
 }
 
@@ -31,7 +27,7 @@ const TIER_RARITY: Record<string, string> = {
   elite: "epic",
 };
 
-export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnlock }: Props) {
+export function RaidsScreen({ state, onRaid, onDevUnlock }: Props) {
   const power = powerLevel(state);
   const injury = currentInjury(state.player.effects);
   const { raids } = state.player;
@@ -42,10 +38,6 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
 
   return (
     <main className="screen">
-      {report && (
-        <RaidReportPanel key={report.seed} report={report} onClose={onDismissReport} />
-      )}
-
       <section className="panel">
         <h1>Raids</h1>
         <p>Your Power: {Math.floor(power.total).toLocaleString()}</p>

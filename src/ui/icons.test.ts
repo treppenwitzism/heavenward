@@ -16,6 +16,7 @@ const KNOWN: Record<string, string[]> = {
   gear: ITEMS.filter((i) => i.category === "equipment").map((i) => i.id),
   slots: [...EQUIP_SLOTS],
   commands: ["attack", "art", "item", "flee"],
+  map: ["sect", "village", "cave", "ruin", "camp", "trade", "abode", "boss", "realm", "unknown", "current"],
 };
 
 const have = files.map((path) => {

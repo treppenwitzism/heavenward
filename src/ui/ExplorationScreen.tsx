@@ -6,8 +6,6 @@ import {
 } from "../game/exploration";
 import type { GameState } from "../game/types";
 import { ItemList } from "./Labels";
-import { inheritanceDef } from "../game/definitions/inheritance";
-import { inheritanceOf, realmBlockedReason } from "../game/inheritance";
 import type { ReactNode } from "react";
 
 interface Props {
@@ -19,7 +17,6 @@ interface Props {
   onDismiss: () => void;
   onDevReset: () => void;
   onDevLock: () => void;
-  onEnterRealm: (id: string, path: string) => void;
   onDevRealms: () => void;
   regionName: string;
   locationPanel?: ReactNode;
@@ -34,7 +31,6 @@ export function ExplorationScreen({
   onDismiss,
   onDevReset,
   onDevLock,
-  onEnterRealm,
   onDevRealms,
   regionName,
   locationPanel,
@@ -43,8 +39,6 @@ export function ExplorationScreen({
   const invite = currentSectInvite(state);
   const waiting = encounter !== null || invite !== null;
   const blocked = exploreBlockedReason(state, state.meta.lastSimulatedAt);
-  const inheritance = inheritanceOf(state.player);
-  const realms = inheritance.found.filter((id) => !inheritance.cleared.includes(id)).map(inheritanceDef);
 
   return (
     <main className="screen">
@@ -82,33 +76,6 @@ export function ExplorationScreen({
           <p className="npc-quote">“{invite.envoy.dialogue}”</p>
           <button onClick={() => onAnswerInvite(true)}>{invite.envoy.accept}</button>{" "}
           <button onClick={() => onAnswerInvite(false)}>{invite.envoy.decline}</button>
-        </section>
-      )}
-
-      {realms.length > 0 && !waiting && (
-        <section className="panel">
-          <h2>Inheritance Realms</h2>
-          {realms.map((realm) => {
-            const blocked = realmBlockedReason(state, realm.id);
-            return (
-              <div key={realm.id}>
-                <h3>{realm.name}</h3>
-                <p>{realm.intro}</p>
-                {blocked ? (
-                  <p className="blocked">{blocked}</p>
-                ) : (
-                  <>
-                    <p>Choose one trial. You cannot flee, and the path you leave is lost for good.</p>
-                    {realm.paths.map((path) => (
-                      <p key={path.id}>
-                        <button onClick={() => onEnterRealm(realm.id, path.id)}>{path.label}</button> {path.text}
-                      </p>
-                    ))}
-                  </>
-                )}
-              </div>
-            );
-          })}
         </section>
       )}
 

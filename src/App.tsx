@@ -126,9 +126,7 @@ export default function App() {
           {tab === "raids" && (
             <RaidsScreen
               state={state}
-              report={game.report}
               onRaid={game.beginBattle}
-              onDismissReport={game.dismissReport}
               onDevUnlock={game.devUnlockRaids}
             />
           )}
@@ -142,7 +140,6 @@ export default function App() {
               onDismiss={game.dismissExploreReport}
               onDevReset={game.devResetExploreCooldown}
               onDevLock={game.devLockRaids}
-              onEnterRealm={game.enterRealm}
               onDevRealms={game.devFindRealms}
               regionName={regionName(region)}
               locationPanel={

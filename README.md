@@ -49,29 +49,29 @@ Rules of thumb:
 ## Asset checklist: exploration
 ### Priority 1: needed for the first playable map
 
-- [ ] `src/assets/map/region_<id>.png`, 640x360, coloured terrain with **no buildings baked in**, clear spots of about 48x40 for 8-10 locations, important ones 40px or more from the edges
-  - [ ] `region_eastern_vale`
-  - [ ] `region_southern_wilds`
-  - [ ] `region_northern_peaks`
-- [ ] `src/assets/map/world.png`, 640x360, colourless parchment world map
-- [ ] `src/assets/ui/map_marker.png`, 72x96, 24x24 diamonds in 3 columns (normal, hover, selected) and 4 rows (peaceful, hostile, special, unknown)
-  - [ ] Peaceful row
-  - [ ] Hostile row
-  - [ ] Special row
-  - [ ] Unknown row
-- [ ] `src/assets/ui/map_label.png`, 24x12, name banner, two 12x12 9-slice tiles (normal, hover), slice 3
-- [ ] Marker glyphs in `src/assets/icons/map/`, 12x12, light on transparent:
-  - [ ] `sect`
-  - [ ] `village`
-  - [ ] `cave`
-  - [ ] `ruin`
-  - [ ] `camp`
-  - [ ] `trade`
-  - [ ] `abode`
-  - [ ] `boss`
-  - [ ] `realm`
-  - [ ] `unknown`
-  - [ ] `current` (player pin, may be 16x16)
+- [/] `src/assets/map/region_<id>.png`, 640x360, coloured terrain with **no buildings baked in**, clear spots of about 48x40 for 8-10 locations, important ones 40px or more from the edges
+  - [/] `region_eastern_vale`
+  - [/] `region_southern_wilds`
+  - [/] `region_northern_peaks`
+- [/] `src/assets/map/world.png`, 640x360, colourless parchment world map
+- [/] `src/assets/ui/map_marker.png`, 72x96, 24x24 diamonds in 3 columns (normal, hover, selected) and 4 rows (peaceful, hostile, special, unknown)
+  - [/] Peaceful row
+  - [/] Hostile row
+  - [/] Special row
+  - [/] Unknown row
+- [/] `src/assets/ui/map_label.png`, 24x12, name banner, two 12x12 9-slice tiles (normal, hover), slice 3
+- [/] Marker glyphs in `src/assets/icons/map/`, 12x12, light on transparent:
+  - [/] `sect`
+  - [/] `village`
+  - [/] `cave`
+  - [/] `ruin`
+  - [/] `camp`
+  - [/] `trade`
+  - [/] `abode`
+  - [/] `boss`
+  - [/] `realm`
+  - [/] `unknown`
+  - [/] `current` (player pin)
 
 ### Priority 2: location sprites (transparent)
 

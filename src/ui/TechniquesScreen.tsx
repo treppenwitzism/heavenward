@@ -10,9 +10,9 @@ import {
   upgradeCost,
 } from "../game/techniques";
 import type { GameState } from "../game/types";
+import { Card, type Requirement } from "./Card";
 import { formatTime } from "./format";
-import { ElementLabel } from "./Labels";
-import { ItemLabel } from "./Labels";
+import { ElementLabel, ItemLabel } from "./Labels";
 
 interface Props {
   state: GameState;
@@ -49,20 +49,27 @@ export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) 
         const cost = upgradeCost(def, rank);
         const upgradeBlocked = learned ? upgradeBlockedReason(state, def) : null;
 
-        return (
-          <section className="panel" key={def.id}>
-            <h2>{def.name}</h2>
-            <p>
-              {def.rarity} · {def.element ? <ElementLabel id={def.element} /> : "Neutral"} · Qi +
-              {Math.round(techniqueQiBonus(def, rank) * 100)}%
-              {def.masteryPerHour > 0 && ` · +${def.masteryPerHour} mastery/hour`}
-            </p>
+        const effects = [
+          def.element ? <ElementLabel id={def.element} /> : <>Neutral</>,
+          <>Qi +{Math.round(techniqueQiBonus(def, rank) * 100)}%</>,
+        ];
+        if (def.masteryPerHour > 0) effects.push(<>+{def.masteryPerHour} mastery/hour</>);
+        if (learned) {
+          effects.push(
+            <>
+              Rank {rank} / {CONFIG.techniqueMaxRank}
+            </>,
+          );
+        } else if (speed < 1) {
+          effects.push(<>Learns at ×{speed} speed (not your element)</>);
+        }
 
+        const requirements: Requirement[] = !learned && blocked ? [{ met: false, node: blocked }] : [];
+
+        return (
+          <Card key={def.id} name={def.name} rarity={def.rarity} effects={effects} requirements={requirements}>
             {learned ? (
               <>
-                <p>
-                  Rank {rank} / {CONFIG.techniqueMaxRank}
-                </p>
                 {isEquipped ? (
                   <button onClick={() => onEquip(null)}>Unequip</button>
                 ) : (
@@ -73,8 +80,8 @@ export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) 
                 ) : (
                   cost && (
                     <button onClick={() => onUpgrade(def.id)}>
-                      Upgrade to rank {rank + 1} ({cost.stones} Spirit Stones +{" "}
-                      {cost.materialCount} <ItemLabel id={cost.materialId} />)
+                      Upgrade to rank {rank + 1} ({cost.stones} Spirit Stones + {cost.materialCount}{" "}
+                      <ItemLabel id={cost.materialId} />)
                     </button>
                   )
                 )}
@@ -86,10 +93,7 @@ export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) 
                     <div className="bar-fill" style={{ width: `${percent}%` }} />
                   </div>
                 )}
-                {speed < 1 && <p>Learns at ×{speed} speed (not your element)</p>}
-                {blocked ? (
-                  <p className="blocked">{blocked}</p>
-                ) : isLearning ? (
+                {blocked ? null : isLearning ? (
                   <p>Learning… {remaining} left</p>
                 ) : (
                   <button onClick={() => onLearn(def.id)}>
@@ -98,7 +102,7 @@ export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) 
                 )}
               </>
             )}
-          </section>
+          </Card>
         );
       })}
     </main>

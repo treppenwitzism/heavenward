@@ -10,11 +10,11 @@ import {
   type RaidTarget,
 } from "../game/raids";
 import type { GameState } from "../game/types";
+import { Card, type Requirement } from "./Card";
 import { formatTime } from "./format";
-import { RaidReportPanel } from "./RaidReportPanel";
-import { itemDef } from "../game/definitions/items";
-import { ElementLabel } from "./Labels";
 import { Icon } from "./Icon";
+import { ElementLabel, ItemList } from "./Labels";
+import { RaidReportPanel } from "./RaidReportPanel";
 
 interface Props {
   state: GameState;
@@ -23,6 +23,13 @@ interface Props {
   onDismissReport: () => void;
   onDevUnlock: () => void;
 }
+
+const TIER_RARITY: Record<string, string> = {
+  easy: "common",
+  even: "uncommon",
+  hard: "rare",
+  elite: "epic",
+};
 
 export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnlock }: Props) {
   const power = powerLevel(state);
@@ -44,27 +51,35 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
         <p>Your Power: {Math.floor(power.total).toLocaleString()}</p>
         {injury && (
           <p className="blocked">
-            <Icon group="stats" id={injury.id} size={16} />{" "}
-            {effectDef(injury.id).name}: Power ×{effectDef(injury.id).powerMultiplier} —{" "}
-            {formatTime(injury.remainingSeconds)} left
+            <span className="label">
+              <Icon group="stats" id={injury.id} size={16} />
+              {effectDef(injury.id).name}
+            </span>
+            : Power ×{effectDef(injury.id).powerMultiplier} — {formatTime(injury.remainingSeconds)} left
           </p>
         )}
       </section>
 
       {RAID_TIERS.map((tier, index) => {
         const foe = offerEnemy(state, generateOffer(raids.offerSeed, tier, index));
+        const effects = [
+          <>
+            Enemy power ≈ {Math.round(foe.power).toLocaleString()} (
+            {(foe.power / power.total).toFixed(2)}× your Power)
+          </>,
+        ];
+        if (foe.element) effects.push(<ElementLabel id={foe.element} />);
+
         return (
-          <section className="panel" key={tier.id}>
-            <h2>
-              {tier.name}: {foe.name}
-            </h2>
-            <p>
-              Enemy power ≈ {Math.round(foe.power).toLocaleString()} (
-              {(foe.power / power.total).toFixed(2)}× your Power)
-              {foe.element && <> · <ElementLabel id={foe.element} /></>}
-            </p>
+          <Card
+            key={tier.id}
+            name={foe.name}
+            rarity={TIER_RARITY[tier.id] ?? "common"}
+            rarityLabel={tier.name}
+            effects={effects}
+          >
             <button onClick={() => onRaid({ kind: "generated", tier: tier.id })}>Fight</button>
-          </section>
+          </Card>
         );
       })}
 
@@ -72,31 +87,36 @@ export function RaidsScreen({ state, report, onRaid, onDismissReport, onDevUnloc
         const target: RaidTarget = { kind: "boss", id: boss.id };
         const blocked = raidBlockedReason(state, target);
         const finalFoe = boss.rounds[boss.rounds.length - 1].enemy;
+        const bounty = raids.bounties[boss.id] ?? [];
+
+        const effects = [
+          <>
+            {boss.rounds.length} round{boss.rounds.length === 1 ? "" : "s"}
+          </>,
+          <>Boss power {Math.round(finalFoe.power).toLocaleString()}</>,
+          <>Final opponent: {finalFoe.title ? `${finalFoe.name}, ${finalFoe.title}` : finalFoe.name}</>,
+        ];
+        if (bounty.length > 0) {
+          effects.push(
+            <>
+              Bounty promised by {boss.npc?.name ?? "a stranger"}: <ItemList items={bounty} />
+            </>,
+          );
+        }
+        const requirements: Requirement[] = blocked ? [{ met: false, node: blocked }] : [];
+
         return (
-          <section className="panel" key={boss.id}>
-            <h2>{boss.name}</h2>
-            <p>
-              {RAID_TYPE_NAMES[boss.type]} raid · {boss.rounds.length} round
-              {boss.rounds.length === 1 ? "" : "s"} · boss power{" "}
-              {Math.round(finalFoe.power).toLocaleString()}
-            </p>
-            <p>
-              Final opponent:{" "}
-              {finalFoe.title ? `${finalFoe.name}, ${finalFoe.title}` : finalFoe.name}
-            </p>
-            <p>{boss.story.intro}</p>
-            {(raids.bounties[boss.id] ?? []).length > 0 && (
-              <p>
-                Bounty promised by {boss.npc?.name ?? "a stranger"}:{" "}
-                {raids.bounties[boss.id].map((r) => `${r.amount} × ${itemDef(r.id).name}`).join(", ")}
-              </p>
-            )}
-            {blocked ? (
-              <p className="blocked">{blocked}</p>
-            ) : (
-              <button onClick={() => onRaid(target)}>Enter raid</button>
-            )}
-          </section>
+          <Card
+            key={boss.id}
+            name={boss.name}
+            rarity="legendary"
+            rarityLabel={`${RAID_TYPE_NAMES[boss.type]} raid`}
+            description={boss.story.intro}
+            effects={effects}
+            requirements={requirements}
+          >
+            {!blocked && <button onClick={() => onRaid(target)}>Enter raid</button>}
+          </Card>
         );
       })}
 

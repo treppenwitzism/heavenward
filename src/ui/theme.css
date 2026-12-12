@@ -317,6 +317,12 @@ button:focus-visible {
     display: inline-flex;
     align-items: center;
     gap: calc(var(--u) * 2);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.label>img {
+    flex: none;
 }
 
 /* ---- Battle ---- */
@@ -410,12 +416,20 @@ button:focus-visible {
 
 /* ---- Region map ---- */
 .app.map-open .pane-left {
-    display: none;
+    visibility: hidden;
+}
+
+.app.map-open .stage {
+    pointer-events: none;
+}
+
+.app.map-open .pane-right {
+    pointer-events: auto;
 }
 
 .map-layer {
     position: absolute;
-    top: 3.5rem;
+    top: 4.6rem;
     left: 0;
     bottom: 0;
     right: var(--pane-w);
@@ -424,6 +438,28 @@ button:focus-visible {
     place-items: center;
     container-type: size;
     background: #1b2230;
+    box-sizing: border-box;
+    padding: calc(8 * var(--u));
+}
+
+.map-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+    border-style: solid;
+    border-width: calc(8 * var(--u));
+    border-image: url("../assets/ui/panel.png") 8 / calc(8 * var(--u)) stretch;
+    image-rendering: pixelated;
+}
+
+.map-canvas {
+    z-index: 0;
+}
+
+.map-marker {
+    z-index: 1;
 }
 
 .map-canvas {
@@ -439,8 +475,8 @@ button:focus-visible {
 
 .map-regions {
     position: absolute;
-    top: 0.5rem;
-    left: 0.5rem;
+    top: calc(8 * var(--u) + 0.5rem);
+    left: calc(8 * var(--u) + 0.5rem);
     z-index: 3;
     display: flex;
     gap: 0.25rem;
@@ -455,38 +491,51 @@ button:focus-visible {
     border: 0;
     background: none;
     cursor: pointer;
-    --tone: #d8c9a0;
+    --row: 0%;
 }
 
 .map-marker.tone-hostile {
-    --tone: #c4483f;
+    --row: 33.333%;
 }
 
 .map-marker.tone-special {
-    --tone: #e0b030;
+    --row: 66.667%;
 }
 
 .map-marker.tone-unknown {
-    --tone: #8a8a8a;
+    --row: 100%;
 }
 
 .map-diamond {
     position: absolute;
-    inset: 15%;
-    transform: rotate(45deg);
-    background: var(--tone);
-    border: calc(2 / 640 * 100cqw) solid #1b2230;
+    inset: 0;
+    background-image: var(--marker-sheet);
+    background-size: 300% 400%;
+    background-position: 0% var(--row);
+    background-repeat: no-repeat;
+    image-rendering: pixelated;
 }
 
-.map-marker:hover {
-    filter: brightness(1.2);
+.map-marker:hover .map-diamond {
+    background-position: 50% var(--row);
 }
 
 .map-marker.selected .map-diamond {
-    box-shadow: 0 0 0 calc(2 / 640 * 100cqw) #fff;
+    background-position: 100% var(--row);
 }
 
 .map-glyph {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(12 / 640 * 100cqw);
+    height: calc(12 / 640 * 100cqw);
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.map-glyph-text {
     position: absolute;
     inset: 0;
     display: grid;
@@ -501,11 +550,107 @@ button:focus-visible {
     bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
-    padding: 0 0.4em;
+    padding: 0 0.3em;
     white-space: nowrap;
+    line-height: 1.2;
     font-size: max(0.65rem, calc(9 / 640 * 100cqw));
     color: #f3e6c4;
-    background: #8a2f2f;
-    border: 1px solid #5a1f1f;
+    border-style: solid;
+    border-width: calc(3 / 640 * 100cqw);
+    border-image: var(--label) 3 fill / calc(3 / 640 * 100cqw) stretch;
+    image-rendering: pixelated;
     pointer-events: none;
+}
+
+.map-marker:hover .map-label,
+.map-marker.selected .map-label {
+    border-image-source: var(--label-hover);
+}
+
+button.map-marker:hover:not(:disabled),
+button.map-marker:active:not(:disabled) {
+    transform: translate(-50%, -50%);
+    padding: 0;
+}
+
+/* ---- Cards ---- */
+.card-name {
+    margin: 0 0 calc(var(--u) * 2);
+}
+
+.card-rarity {
+    margin: 0 0 calc(var(--u) * 6);
+    text-transform: capitalize;
+    letter-spacing: 0.04em;
+}
+
+.card-lines {
+    list-style: none;
+    margin: 0 0 calc(var(--u) * 6);
+    padding: 0;
+    display: grid;
+    gap: calc(var(--u) * 3);
+}
+
+.card-lines li {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 3);
+}
+
+.card-requirements {
+    padding-top: calc(var(--u) * 4);
+    border-top: var(--u) solid rgba(255, 255, 255, 0.12);
+}
+
+.card-description {
+    margin: 0 0 calc(var(--u) * 6);
+    color: var(--mute);
+}
+
+.card-requirements .req-met {
+    color: var(--mute);
+}
+
+/* ---- Rarity colours ---- */
+.rarity-common {
+    color: #cfd3dc;
+}
+
+.rarity-uncommon {
+    color: #6fd16f;
+}
+
+.rarity-rare {
+    color: #5aa9ff;
+}
+
+.rarity-epic {
+    color: #b47bff;
+}
+
+.rarity-legendary {
+    color: #ffa63d;
+}
+
+.rarity-prismatic {
+    background: linear-gradient(90deg, #ff6b6b, #ffd36b, #6bff95, #6bd0ff, #c06bff, #ff6b6b);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: prismatic 4s linear infinite;
+    width: fit-content;
+}
+
+@keyframes prismatic {
+    to {
+        background-position: 200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rarity-prismatic {
+        animation: none;
+    }
 }

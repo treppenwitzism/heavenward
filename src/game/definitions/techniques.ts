@@ -1,6 +1,6 @@
 import type { ElementId } from "./innate";
 
-export type TechniqueRarity = "common" | "uncommon" | "rare" | "epic" | "legendary";
+export type TechniqueRarity = "common" | "uncommon" | "rare" | "epic" | "legendary" | "prismatic";
 
 export interface InternalTechniqueDef {
   id: string;

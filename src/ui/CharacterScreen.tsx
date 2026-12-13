@@ -9,6 +9,7 @@ import type { GameState } from "../game/types";
 import { InnateTraits } from "./InnateTraits";
 import { Icon } from "./Icon";
 import { ItemLabel } from "./Labels";
+import standing from "../assets/sprites/player_standing.png";
 
 interface Props {
   state: GameState;
@@ -24,7 +25,15 @@ export function CharacterScreen({ state, onUnequip }: Props) {
     <main className="screen">
       <section className="panel">
         <h1>Character</h1>
-        <InnateTraits state={state} />
+        <div className="char-top">
+          <div className="char-traits">
+            <InnateTraits state={state} />
+          </div>
+
+          <div className="panel char-frame">
+            <img className="char-sprite" src={standing} alt="Your cultivator, standing" />
+          </div>
+        </div>
       </section>
 
       <section className="panel">
@@ -40,9 +49,8 @@ export function CharacterScreen({ state, onUnequip }: Props) {
         <p>
           Realm base {Math.floor(power.base).toLocaleString()} × (1 +{" "}
           {(power.techniqueBonus * 100).toFixed(1)}% combat arts +{" "}
-          {(power.equipmentBonus * 100).toFixed(1)}% equipment
           {(power.equipmentBonus * 100).toFixed(1)}% equipment)
-          {power.condition < 1 && ` × ${power.condition.toFixed(2)} (injured)`})
+          {power.condition < 1 && ` × ${power.condition.toFixed(2)} (injured)`}
         </p>
       </section>
 

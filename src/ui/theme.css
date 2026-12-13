@@ -15,8 +15,6 @@
     --accent: #feae34;
 
     --frame-inset: 0px;
-
-    --pane-w: min(30rem, 30vw);
 }
 
 html,
@@ -36,8 +34,6 @@ body {
 .app {
     position: fixed;
     inset: 0;
-    display: flex;
-    flex-direction: column;
 }
 
 .backdrop {
@@ -51,35 +47,135 @@ body {
     overflow: hidden;
 }
 
-.tabs {
-    position: relative;
-    z-index: 1;
-    flex: none;
-    display: flex;
-    flex-wrap: nowrap;
-    justify-content: safe center;
-    gap: calc(var(--u) * 2);
-    margin: var(--frame-inset) var(--frame-inset) 0;
-    padding: calc(var(--u) * 2) calc(var(--u) * 3);
-    background: rgba(24, 20, 37, 0.88);
-    border-bottom: var(--u) solid var(--ink);
-    overflow-x: auto;
-}
-
-.tabs button {
-    flex: none;
-    white-space: nowrap;
-}
-
-.stage {
-    position: relative;
-    z-index: 1;
-    flex: 1;
+.pane {
     min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.pane::-webkit-scrollbar {
+    display: none;
+}
+
+.panel-host {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    right: 4.5rem;
+    z-index: 2;
+    box-sizing: border-box;
+    padding: calc(var(--u) * 4);
+}
+
+.panel-host.is-map {
+    overflow: hidden;
+}
+
+.screen {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    column-width: 22rem;
+    column-gap: calc(var(--u) * 4);
+}
+
+.screen>.panel {
+    margin: 0 0 calc(var(--u) * 4);
+    break-inside: avoid;
+}
+
+.screen>.panel:first-child,
+.screen>button.dev {
+    column-span: all;
+}
+
+.screen>button.dev {
+    margin-bottom: calc(var(--u) * 4);
+}
+
+/* ---- Character tab ---- */
+.char-top {
     display: flex;
-    justify-content: space-between;
-    gap: calc(var(--u) * 4);
-    padding: calc(var(--u) * 4) var(--frame-inset) var(--frame-inset);
+    flex-wrap: wrap;
+    gap: calc(var(--u) * 6);
+    align-items: flex-start;
+}
+
+.char-traits {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.char-sprite {
+    height: calc(var(--u) * 180);
+    width: auto;
+    image-rendering: pixelated;
+}
+
+.char-frame {
+    flex: 0 0 auto;
+    margin: 0;
+    display: grid;
+    place-items: center;
+}
+
+/* ---- Dock ---- */
+.dock {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: calc(var(--u) * 2);
+    padding-right: calc(var(--u) * 3);
+}
+
+.dock-tab {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    border-image-source: url("../assets/ui/tab_normal.png");
+}
+
+.dock-tab:hover:not(:disabled) {
+    border-image-source: url("../assets/ui/tab_hover.png");
+}
+
+.dock-tab[aria-pressed="true"] {
+    border-image-source: url("../assets/ui/tab_selected.png");
+    color: var(--accent);
+}
+
+.dock-label {
+    display: inline-block;
+    max-width: 0;
+    margin-right: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-width 120ms steps(6), margin-right 120ms steps(6), opacity 120ms;
+}
+
+.dock-tab:hover .dock-label,
+.dock-tab:focus-visible .dock-label {
+    max-width: 12rem;
+    margin-right: calc(var(--u) * 3);
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dock-label {
+        transition: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .explore-layout {
+        flex-direction: column;
+    }
 }
 
 .pane {
@@ -87,44 +183,12 @@ body {
     overflow-y: auto;
 }
 
-.pane-left,
-.pane-right {
-    flex: none;
-    width: var(--pane-w);
-}
-
-.screen {
-    max-width: none;
-    margin: 0;
-    padding: 0;
-}
-
-.screen>.panel {
-    margin-bottom: calc(var(--u) * 4);
-}
-
-@media (max-width: 900px) {
-    .stage {
-        flex-direction: column;
-    }
-
-    .pane-left,
-    .pane-right {
-        width: auto;
-        flex: 1;
-    }
-
-    .pane-right:empty {
-        display: none;
-    }
-}
-
 /* ---- Sprite ---- */
 .scene-sprite {
     position: absolute;
     left: 50%;
-    bottom: calc(var(--bgpx) * var(--sprite-lift, -5));
-    width: calc(var(--bgpx) * 180);
+    bottom: calc(var(--bgpx) * var(--sprite-lift, 20));
+    width: calc(var(--bgpx) * 70);
     transform: translateX(-50%);
     image-rendering: pixelated;
     animation: breathe 3s steps(1, end) infinite;
@@ -195,22 +259,6 @@ button:focus-visible {
     outline-offset: var(--u);
 }
 
-/* ---- Tabs ---- */
-.tabs button {
-    border-image-source: url("../assets/ui/tab_normal.png");
-}
-
-.tabs button:hover:not(:disabled) {
-    border-image-source: url("../assets/ui/tab_hover.png");
-}
-
-.tabs button[aria-pressed="true"] {
-    border-image-source: url("../assets/ui/tab_selected.png");
-    color: var(--accent);
-    background: none;
-    box-shadow: none;
-}
-
 .bar {
     box-sizing: border-box;
     height: calc(12px * var(--px));
@@ -247,50 +295,43 @@ button:focus-visible {
 
 /* ---- Scrollbars ---- */
 .pane,
-.battle-log,
-.tabs {
+.battle-log {
     scrollbar-gutter: stable;
 }
 
 .pane::-webkit-scrollbar,
-.battle-log::-webkit-scrollbar,
-.tabs::-webkit-scrollbar {
+.battle-log::-webkit-scrollbar {
     width: calc(var(--u) * 5);
     height: calc(var(--u) * 5);
 }
 
 .pane::-webkit-scrollbar-track,
-.battle-log::-webkit-scrollbar-track,
-.tabs::-webkit-scrollbar-track {
+.battle-log::-webkit-scrollbar-track {
     background: var(--deep);
     border: var(--u) solid var(--ink);
 }
 
 .pane::-webkit-scrollbar-thumb,
-.battle-log::-webkit-scrollbar-thumb,
-.tabs::-webkit-scrollbar-thumb {
+.battle-log::-webkit-scrollbar-thumb {
     background: var(--edge);
     border: var(--u) solid;
     border-color: var(--mute) var(--ink) var(--ink) var(--mute);
 }
 
 .pane::-webkit-scrollbar-thumb:hover,
-.battle-log::-webkit-scrollbar-thumb:hover,
-.tabs::-webkit-scrollbar-thumb:hover {
+.battle-log::-webkit-scrollbar-thumb:hover {
     background: var(--accent);
 }
 
 .pane::-webkit-scrollbar-button,
-.battle-log::-webkit-scrollbar-button,
-.tabs::-webkit-scrollbar-button {
+.battle-log::-webkit-scrollbar-button {
     display: none;
 }
 
 @supports not selector(::-webkit-scrollbar) {
 
     .pane,
-    .battle-log,
-    .tabs {
+    .battle-log {
         scrollbar-width: thin;
         scrollbar-color: var(--edge) var(--deep);
     }
@@ -415,31 +456,34 @@ button:focus-visible {
 }
 
 /* ---- Region map ---- */
-.app.map-open .pane-left {
-    visibility: hidden;
+.explore-layout {
+    display: flex;
+    gap: calc(var(--u) * 4);
+    height: 100%;
 }
 
-.app.map-open .stage {
-    pointer-events: none;
-}
-
-.app.map-open .pane-right {
-    pointer-events: auto;
+.map-side {
+    flex: none;
+    width: min(20rem, 28%);
+    min-height: 0;
 }
 
 .map-layer {
-    position: absolute;
-    top: 4.6rem;
-    left: 0;
-    bottom: 0;
-    right: var(--pane-w);
-    z-index: 1;
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
     display: grid;
     place-items: center;
     container-type: size;
     background: #1b2230;
     box-sizing: border-box;
     padding: calc(8 * var(--u));
+}
+
+.map-side .screen {
+    column-count: 1;
+    column-width: auto;
 }
 
 .map-layer::after {

@@ -16,6 +16,7 @@ import { battleQiPool, battleQiRegen } from "./battleQi";
 import { externalPowerContribution, artName, artQiCost, artTier, upgradesOf } from "./externalTechniques";
 import { REGIONS, SECTS } from "./definitions/sects";
 import { grantLegacy, realmPath } from "./inheritance";
+import { settleSpar, sparLoot } from "./spar";
 
 export type BattleAction =
   | { kind: "attack" }
@@ -185,13 +186,18 @@ export function startBattle(state: GameState, target: RaidTarget, nextOfferSeed:
     target,
     rounds,
     roundIndex: 0,
-    seed: target.kind === "generated" && target.seed !== undefined ? target.seed : state.player.raids.offerSeed,
+    seed:
+      target.kind === "spar"
+        ? target.seed
+        : target.kind === "generated" && target.seed !== undefined
+          ? target.seed
+          : state.player.raids.offerSeed,
     nextOfferSeed: nextOfferSeed | 0,
     turn: 0,
     qiSpent: 0,
     artUses: {},
     roundTurns: 0,
-    canFlee: target.kind === "generated",
+    canFlee: target.kind === "generated" || target.kind === "spar",
     player: {
       hp: hpMax,
       hpMax,
@@ -282,18 +288,21 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
 
   const { boss, tier } = resolveRaid(state, b.target);
   const realmTarget = b.target.kind === "realm" ? b.target : null;
+  const sparTarget = b.target.kind === "spar" ? b.target : null;
   let note: string | null = null;
   let realmEnding: string | null = null;
   const rng = createRng(b.seed ^ 0x5bd1e995);
+  const loot = sparTarget && outcome === "victory" ? sparLoot(state, sparTarget, rng) : null;
   let rewards: ItemAmount[] = [];
   if (outcome === "victory") {
     if (boss) rewards = [...boss.rewards, ...(state.player.raids.bounties[boss.id] ?? [])];
     else if (realmTarget) {
       const { realm, path } = realmPath(realmTarget);
       rewards = [...realm.materials, ...path.legacy.items];
-    } else if (tier) rewards = rollDrops(state, tier, b.rounds[0].enemy, rng);
+    } else if (loot) rewards = loot.items;
+    else if (tier) rewards = rollDrops(state, tier, b.rounds[0].enemy, rng);
   }
-  const injury = injuryFor(b, outcome);
+  const injury = sparTarget ? null : injuryFor(b, outcome);
 
   let next = rewards.length > 0 ? addItems(state, rewards) : state;
   if (injury) next = addInjury(next, injury);
@@ -310,6 +319,11 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   const uses = { ...next.player.external.uses };
   for (const [id, n] of Object.entries(b.artUses ?? {})) uses[id] = (uses[id] ?? 0) + n;
   next = { ...next, player: { ...next.player, external: { ...next.player.external, uses } } };
+  if (sparTarget) {
+    const settled = settleSpar(next, sparTarget, outcome, loot?.artId ?? null);
+    next = settled.state;
+    if (settled.note) note = settled.note;
+  }
   if (outcome === "victory" && realmTarget) {
     const { realm, path } = realmPath(realmTarget);
     const granted = grantLegacy(next, realm, path);
@@ -318,14 +332,14 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
     if (granted.lines.length > 0) note = granted.lines.join(" ");
   }
   const raids: RaidState = { ...next.player.raids };
-  if (outcome !== "fled" && !isAmbush(b.target) && b.target.kind !== "realm") raids.offerSeed = b.nextOfferSeed | 0;
+  if (outcome !== "fled" && !isAmbush(b.target) && b.target.kind !== "realm" && b.target.kind !== "spar") raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
     raids.unlocked = raids.unlocked.filter((id) => id !== boss.id);
     raids.cleared = [...raids.cleared, boss.id];
     raids.bounties = Object.fromEntries(Object.entries(raids.bounties).filter(([id]) => id !== boss.id));
   }
   next = { ...next, player: { ...next.player, raids } };
-  if (outcome === "victory" && !boss) next = recordSectProgress(next, "hunt");
+  if (outcome === "victory" && !boss && !sparTarget) next = recordSectProgress(next, "hunt");
 
   b.summary = {
     rewards,

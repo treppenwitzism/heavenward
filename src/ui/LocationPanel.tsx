@@ -1,12 +1,13 @@
 import { inheritanceDef } from "../game/definitions/inheritance";
 import { bossRaidDef } from "../game/definitions/raids";
-import { regionName, sectDef } from "../game/definitions/sects";
 import { realmBlockedReason } from "../game/inheritance";
 import type { MapLocation } from "../game/map";
 import { raidBlockedReason, type RaidTarget } from "../game/raids";
 import { isAt, positionOf } from "../game/travel";
 import type { GameState } from "../game/types";
 import { joinBlockedReason } from "../game/sects";
+import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
+import { sparBlockedReason, sparWins } from "../game/spar";
 
 interface Props {
   state: GameState;
@@ -68,7 +69,34 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
           )}
         </>
       )}
-      
+
+      {here && kind === "sect" && (
+        <>
+          <h3>{member ? "Spar with disciples" : "Spar"}</h3>
+          {SECT_RANKS.map((rank, i) => {
+            const blocked = sparBlockedReason(state, ref, i);
+            return (
+              <p key={rank.id}>
+                <button
+                  disabled={blocked !== null}
+                  onClick={() =>
+                    onBattle({
+                      kind: "spar",
+                      sectId: ref,
+                      rank: i,
+                      seed: Math.floor(Math.random() * 2 ** 31),
+                    })
+                  }
+                >
+                  {rank.name}
+                </button>{" "}
+                <span className="hp-note">{blocked ?? `Wins: ${sparWins(state, ref, i)}`}</span>
+              </p>
+            );
+          })}
+        </>
+      )}
+
       {here && kind === "boss" && (
         <>
           {raidBlockedReason(state, { kind: "boss", id: ref }) ? (

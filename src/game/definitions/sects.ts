@@ -61,6 +61,8 @@ export interface SectDef {
   envoy?: SectEnvoy;
   bossTasks: string[];
   shop: SectShopEntry[];
+  realmIndex: number;   
+  elderArts?: string[]; 
 }
 
 const commonShop: SectShopEntry[] = [
@@ -77,6 +79,7 @@ export const SECTS: readonly SectDef[] = [
     region: "eastern_vale",
     description: "PLACEHOLDER: A scholarly sect that prizes patience and balance.",
     startsKnown: true,
+    realmIndex: 0,
     requirements: {},
     bossTasks: ["crimson_ridge_chief"],
     shop: [...commonShop, { itemId: "essence_water", amount: 2, cost: 120, minRank: 1 }],
@@ -87,6 +90,7 @@ export const SECTS: readonly SectDef[] = [
     region: "eastern_vale",
     description: "PLACEHOLDER: A blunt, hardy sect of mountain fighters.",
     startsKnown: true,
+    realmIndex: 0,
     requirements: {},
     bossTasks: ["black_pine_gang"],
     shop: [...commonShop, { itemId: "essence_earth", amount: 2, cost: 120, minRank: 1 }],
@@ -97,6 +101,7 @@ export const SECTS: readonly SectDef[] = [
     region: "southern_wilds",
     description: "PLACEHOLDER: Healers and herbalists living among the spring forests.",
     startsKnown: true,
+    realmIndex: 0,
     requirements: {},
     bossTasks: [],
     shop: [...commonShop, { itemId: "essence_wood", amount: 2, cost: 120, minRank: 1 }],
@@ -107,6 +112,7 @@ export const SECTS: readonly SectDef[] = [
     region: "southern_wilds",
     description: "PLACEHOLDER: A proud sect of fire cultivators. They accept only the skilled.",
     startsKnown: false,
+    realmIndex: 1,
     requirements: { minRealmId: "foundation", element: { id: "fire", mastery: 30 } },
     envoy: {
       name: "Ember Yan",
@@ -126,6 +132,7 @@ export const SECTS: readonly SectDef[] = [
     region: "northern_peaks",
     description: "PLACEHOLDER: A quiet temple devoted to the sword.",
     startsKnown: false,
+    realmIndex: 1,
     requirements: { weapon: "sword" },
     envoy: {
       name: "Brother Wen",
@@ -145,15 +152,16 @@ export const SECTS: readonly SectDef[] = [
     region: "northern_peaks",
     description: "PLACEHOLDER: An old order that guards the high passes and hunts the Hollow Moon.",
     startsKnown: false,
+    realmIndex: 2,
     requirements: { minRealmId: "core_formation", element: { id: "water", mastery: 40 } },
     envoy: {
-      name: "Elder Rhea",
+      name: "Elder Xueyi",
       title: "Frostpeak Elder",
       dialogue: "PLACEHOLDER: The Order watches for strong cultivators. Perhaps we should talk.",
       accept: "Listen",
       decline: "Not now",
       acceptReply: "PLACEHOLDER: The Order sits high in the Northern Peaks. Come when you've reached Core Formation.",
-      declineReply: "PLACEHOLDER: Elder Rhea nods. \"The mountain is patient.\"",
+      declineReply: "PLACEHOLDER: Elder Xueyi nods. \"The mountain is patient.\"",
     },
     bossTasks: ["hollow_moon_sect"],
     shop: [...commonShop, { itemId: "essence_water", amount: 2, cost: 100, minRank: 1 }],

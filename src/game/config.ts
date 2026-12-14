@@ -67,4 +67,9 @@ export const CONFIG = {
     artUpgradePowerGrowth: 1.5,     // passive Power bonus per upgrade
     artUpgradeDamageStep: 0.25,     // active damage bonus per upgrade
     artUpgradeCostFactor: 4,        // Qi cost per upgrade
+    sparRatios: [0.6, 0.9, 1.3, 2.0], // opponent power vs the sect's realm power: outer, inner, core, elder
+    sparCooldownSeconds: 120,
+    sparStones: 3,                    // spirit stones per rank step, scaled by realm
+    sparContribution: 4,              // contribution per rank step, members only
+    sparElderDropChance: 0.1,
 } as const;

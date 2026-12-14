@@ -50,7 +50,7 @@ export const CONFIG = {
     fleeMinChance: 0.15,
     fleeMaxChance: 0.9,
     qinggongFactor: 1,              // your Qinggong = base realm Power × this × (1 + gear bonus)
-    travelUnitsPerSecond: 12,       // map width percent crossed per second at baseline
+    travelPixelsPerSecond: 77,      // map pixels per second at baseline (the map is 640 wide)
     travelMinSeconds: 1.5,
     travelMaxSeconds: 8,
     travelBaseQinggong: 100,        // Qinggong of a fresh cultivator

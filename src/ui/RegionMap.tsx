@@ -2,9 +2,12 @@ import { useState, type CSSProperties, type MouseEvent } from "react";
 import { MAP_HEIGHT, MAP_WIDTH, type LocationKind } from "../game/definitions/map";
 import { REGIONS } from "../game/definitions/sects";
 import type { MapLocation } from "../game/map";
+import { isAt, positionOf, type Destination, type Walker } from "../game/travel";
 import markerSheet from "../assets/ui/map_marker.png";
 import labelNormal from "../assets/ui/map_label.png";
 import labelHover from "../assets/ui/map_label_hover.png";
+import charSheet from "../assets/map/char_marker.png";
+import destSheet from "../assets/map/dest_marker.png";
 
 const LETTER: Record<LocationKind, string> = { sect: "S", boss: "B", realm: "R", abode: "A" };
 
@@ -24,24 +27,48 @@ interface Props {
   locations: MapLocation[];
   regionId: string;
   selectedId: string | null;
+  walker: Walker;
   onSelect: (id: string) => void;
   onRegion: (id: string) => void;
+  onTravel: (to: Destination) => void;
 }
 
-export function RegionMap({ locations, regionId, selectedId, onSelect, onRegion }: Props) {
+const pctX = (x: number) => `${(x / MAP_WIDTH) * 100}%`;
+const pctY = (y: number) => `${(y / MAP_HEIGHT) * 100}%`;
+
+export function RegionMap({
+  locations,
+  regionId,
+  selectedId,
+  walker,
+  onSelect,
+  onRegion,
+  onTravel,
+}: Props) {
   // Dev only
   const [placed, setPlaced] = useState<Record<string, { x: number; y: number }>>({});
 
-  function placeSelected(e: MouseEvent<HTMLDivElement>) {
-    if (!import.meta.env.DEV || !selectedId || e.target !== e.currentTarget) return;
+  const pos = positionOf(walker);
+  const here = pos.region === regionId; 
+  const travel = walker.travel && walker.travel.region === regionId ? walker.travel : null;
+  const charAt = travel ? travel.to : pos;
+  const seconds = travel ? (travel.arrivesAt - travel.startedAt) / 1000 : 0;
+  const facingLeft = !!travel && travel.to.x < travel.from.x;
+
+  function walkTo(to: Destination) {
+    if (here) onTravel(to);
+  }
+
+  function clickGround(e: MouseEvent<HTMLDivElement>) {
+    if (e.target !== e.currentTarget) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    setPlaced((p) => ({
-      ...p,
-      [selectedId]: {
-        x: Math.round(((e.clientX - rect.left) / rect.width) * MAP_WIDTH),
-        y: Math.round(((e.clientY - rect.top) / rect.height) * MAP_HEIGHT),
-      },
-    }));
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * MAP_WIDTH);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * MAP_HEIGHT);
+    if (import.meta.env.DEV && e.shiftKey && selectedId) {
+      setPlaced((p) => ({ ...p, [selectedId]: { x, y } }));
+      return;
+    }
+    walkTo({ id: null, region: regionId, x, y });
   }
 
   const art = regionArt[`../assets/map/region_${regionId}.png`];
@@ -49,6 +76,8 @@ export function RegionMap({ locations, regionId, selectedId, onSelect, onRegion 
     "--marker-sheet": `url(${markerSheet})`,
     "--label": `url(${labelNormal})`,
     "--label-hover": `url(${labelHover})`,
+    "--char-sheet": `url(${charSheet})`,
+    "--dest-sheet": `url(${destSheet})`,
   } as CSSProperties;
 
   return (
@@ -62,7 +91,7 @@ export function RegionMap({ locations, regionId, selectedId, onSelect, onRegion 
       </div>
       <div
         className="map-canvas"
-        onClick={placeSelected}
+        onClick={clickGround}
         style={art ? { backgroundImage: `url(${art})` } : undefined}
       >
         {locations.map((loc) => {
@@ -72,8 +101,13 @@ export function RegionMap({ locations, regionId, selectedId, onSelect, onRegion 
             <button
               key={loc.id}
               className={`map-marker tone-${loc.tone}${loc.id === selectedId ? " selected" : ""}`}
-              style={{ left: `${(at.x / MAP_WIDTH) * 100}%`, top: `${(at.y / MAP_HEIGHT) * 100}%` }}
-              onClick={() => onSelect(loc.id)}
+              style={{ left: pctX(at.x), top: pctY(at.y) }}
+              onClick={() => {
+                onSelect(loc.id);
+                if (!isAt(walker, loc.id)) {
+                  walkTo({ id: loc.id, region: loc.region, x: at.x, y: at.y });
+                }
+              }}
             >
               <span className="map-diamond" />
               {glyph ? (
@@ -85,13 +119,27 @@ export function RegionMap({ locations, regionId, selectedId, onSelect, onRegion 
             </button>
           );
         })}
+
+        {here && travel && (
+          <span className="dest-marker" style={{ left: pctX(travel.to.x), top: pctY(travel.to.y) }} />
+        )}
+        {here && (
+          <span
+            className={`char-marker${travel ? " walking" : ""}${facingLeft ? " left" : ""}`}
+            style={{
+              left: pctX(charAt.x),
+              top: pctY(charAt.y),
+              transitionDuration: `${seconds}s`,
+            }}
+          />
+        )}
       </div>
       {import.meta.env.DEV && (
         <textarea
           className="map-dev-output"
           readOnly
           rows={Math.max(2, Object.keys(placed).length + 1)}
-          placeholder="Dev: select a marker, then click the map to move it. Lines to paste into SPOTS appear here."
+          placeholder="Dev: select a marker, then Shift+click the map to move it. Lines to paste into SPOTS appear here."
           value={Object.entries(placed)
             .map(([id, p]) => `  "${id}": { x: ${p.x}, y: ${p.y} },`)
             .join("\n")}

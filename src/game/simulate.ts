@@ -8,6 +8,7 @@ import { advanceSpirit, spiritRateMultiplier } from "./spirit";
 import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
 import { inheritanceOf } from "./inheritance";
+import { advanceTravel } from "./travel";
 
 export interface SimulationResult {
   state: GameState;
@@ -112,7 +113,11 @@ export function simulate(state: GameState, now: number): SimulationResult {
   }
 
   return {
-    state: { ...current, meta: { ...current.meta, lastSimulatedAt: now } },
+    state: {
+      ...current,
+      player: advanceTravel(current.player, now),
+      meta: { ...current.meta, lastSimulatedAt: now },
+    },
     qiGained,
     elapsedMs,
   };

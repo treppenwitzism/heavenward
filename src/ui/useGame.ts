@@ -33,6 +33,8 @@ import { battleAction, dismissBattle, startBattle, type BattleAction } from "../
 import { startUpgradeExternal } from "../game/externalTechniques";
 import { INHERITANCE_REALMS } from "../game/definitions/inheritance";
 import { discoverRealm } from "../game/inheritance";
+import { playerQinggong } from "../game/qinggong";
+import { startTravel, type Destination } from "../game/travel";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -282,6 +284,15 @@ export function useGame() {
     const act = useCallback((action: BattleAction) => applyAction((s) => battleAction(s, action)), [applyAction]);
     const leaveBattle = useCallback(() => applyAction(dismissBattle), [applyAction]);
 
+    const travelTo = useCallback(
+        (to: Destination) =>
+            applyAction((s, now) => {
+                if (s.player.battle) return null;
+                return { ...s, player: startTravel(s.player, to, now, playerQinggong(s)) };
+            }),
+        [applyAction],
+    );
+
     const awaken = useCallback(() => {
         const current = stateRef.current;
         if (!current) return;
@@ -334,5 +345,6 @@ export function useGame() {
         leaveBattle,
         upgradeArt,
         devFindRealms,
+        travelTo,
     };
 }

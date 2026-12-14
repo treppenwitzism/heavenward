@@ -617,6 +617,67 @@ button.map-marker:active:not(:disabled) {
     padding: 0;
 }
 
+/* ---- Character on the map ---- */
+.char-marker {
+    position: absolute;
+    width: 2.5%;
+    aspect-ratio: 1;
+    background: var(--char-sheet) 0 0 / 300% 100% no-repeat;
+    image-rendering: pixelated;
+    transform: translate(-50%, -85%);
+    transition-property: left, top;
+    transition-timing-function: linear;
+    pointer-events: none;
+    z-index: 3;
+}
+
+.char-marker.left {
+    transform: translate(-50%, -85%) scaleX(-1);
+}
+
+.char-marker.walking {
+    animation: char-walk 0.4s step-end infinite;
+}
+
+@keyframes char-walk {
+    0% {
+        background-position: 50% 0;
+    }
+
+    50% {
+        background-position: 100% 0;
+    }
+}
+
+.dest-marker {
+    position: absolute;
+    width: 1.875%;
+    aspect-ratio: 1;
+    background: var(--dest-sheet) 0 0 / 200% 100% no-repeat;
+    image-rendering: pixelated;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    animation: dest-pulse 0.6s step-end infinite;
+}
+
+@keyframes dest-pulse {
+    0% {
+        background-position: 0 0;
+    }
+
+    50% {
+        background-position: 100% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .char-marker.walking,
+    .dest-marker {
+        animation: none;
+    }
+}
+
 /* ---- Cards ---- */
 .card-name {
     margin: 0 0 calc(var(--u) * 2);

@@ -4,6 +4,7 @@ import { regionName } from "../game/definitions/sects";
 import { realmBlockedReason } from "../game/inheritance";
 import type { MapLocation } from "../game/map";
 import { raidBlockedReason, type RaidTarget } from "../game/raids";
+import { isAt, positionOf } from "../game/travel";
 import type { GameState } from "../game/types";
 
 interface Props {
@@ -17,6 +18,9 @@ interface Props {
 export function LocationPanel({ state, location, onBattle, onOpenSects, onClose }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
+  const here = isAt(state.player, location.id);
+  const walkingHere = state.player.travel?.toId === location.id;
+  const otherRegion = positionOf(state.player).region !== location.region;
 
   return (
     <section className="panel">
@@ -24,17 +28,24 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onClose 
       <p>{regionName(location.region)}</p>
 
       {kind === "abode" && <p>This is your Abode. It is where you cultivate.</p>}
+      {kind === "sect" && member && <p>You are a member of this sect.</p>}
+      {kind === "boss" && <p>{bossRaidDef(ref).name} waits here. You cannot flee this fight.</p>}
+      {kind === "realm" && <p>{inheritanceDef(ref).intro}</p>}
 
-      {kind === "sect" && (
-        <>
-          {member && <p>You are a member of this sect.</p>}
-          <button onClick={onOpenSects}>Visit the sect</button>
-        </>
+      {!here && (
+        <p className="blocked">
+          {otherRegion
+            ? "You are in another region."
+            : walkingHere
+              ? "You are on your way…"
+              : "You are not here. Click the location on the map to walk there."}
+        </p>
       )}
 
-      {kind === "boss" && (
+      {here && kind === "sect" && <button onClick={onOpenSects}>Visit the sect</button>}
+
+      {here && kind === "boss" && (
         <>
-          <p>{bossRaidDef(ref).name} waits here. You cannot flee this fight.</p>
           {raidBlockedReason(state, { kind: "boss", id: ref }) ? (
             <p className="blocked">{raidBlockedReason(state, { kind: "boss", id: ref })}</p>
           ) : (
@@ -43,9 +54,8 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onClose 
         </>
       )}
 
-      {kind === "realm" && (
+      {here && kind === "realm" && (
         <>
-          <p>{inheritanceDef(ref).intro}</p>
           {realmBlockedReason(state, ref) ? (
             <p className="blocked">{realmBlockedReason(state, ref)}</p>
           ) : (
@@ -53,7 +63,9 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onClose 
               <p>Choose one trial. You cannot flee, and the path you leave is lost for good.</p>
               {inheritanceDef(ref).paths.map((path) => (
                 <p key={path.id}>
-                  <button onClick={() => onBattle({ kind: "realm", id: ref, path: path.id })}>{path.label}</button>{" "}
+                  <button onClick={() => onBattle({ kind: "realm", id: ref, path: path.id })}>
+                    {path.label}
+                  </button>{" "}
                   {path.text}
                 </p>
               ))}

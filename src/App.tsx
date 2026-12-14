@@ -118,6 +118,8 @@ export default function App() {
                   setRegion(id);
                   setSelectedId(null);
                 }}
+                walker={state.player}
+                onTravel={game.travelTo}
               />
               <div className="pane map-side">
                 <ExplorationScreen

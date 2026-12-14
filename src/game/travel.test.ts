@@ -17,21 +17,20 @@ const none: Walker = {};
 
 describe("travel time", () => {
     it("a longer walk takes longer", () => {
-        expect(travelSeconds(40, 100)).toBeGreaterThan(travelSeconds(10, 100));
+        expect(travelSeconds(400, 100)).toBeGreaterThan(travelSeconds(100, 100));
     });
 
     it("higher Qinggong walks faster", () => {
-        expect(travelSeconds(40, 100 * 8)).toBeLessThan(travelSeconds(40, 100));
+        expect(travelSeconds(400, 100 * 8)).toBeLessThan(travelSeconds(400, 100));
     });
 
     it("stays inside the min and max", () => {
         expect(travelSeconds(0.1, 1e9)).toBeGreaterThanOrEqual(1.5);
-        expect(travelSeconds(1000, 1)).toBeLessThanOrEqual(8);
+        expect(travelSeconds(100000, 1)).toBeLessThanOrEqual(8);
     });
 
-    it("vertical percent counts for less than horizontal", () => {
-        const a = { x: 0, y: 0 };
-        expect(travelDistance(a, { x: 0, y: 50 })).toBeLessThan(travelDistance(a, { x: 50, y: 0 }));
+    it("measures a straight line", () => {
+        expect(travelDistance({ x: 0, y: 0 }, { x: 30, y: 40 })).toBe(50);
     });
 });
 

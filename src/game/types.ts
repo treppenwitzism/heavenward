@@ -82,6 +82,8 @@ export interface PlayerState {
     sects: SectsState;
     battle: BattleState | null;
     inheritance?: InheritanceState;
+    position?: MapPosition;
+    travel?: TravelState;
 }
 
 export interface MetaState {
@@ -135,4 +137,20 @@ export interface InheritanceState {
     found: string[];
     cleared: string[];
     bonuses: { qiRate: number; qinggong: number };
+}
+
+export interface MapPosition {
+    region: string;
+    x: number;
+    y: number;
+    at: string | null;
+}
+
+export interface TravelState {
+    region: string;
+    from: { x: number; y: number };
+    to: { x: number; y: number };
+    toId: string | null;
+    startedAt: number;
+    arrivesAt: number;
 }

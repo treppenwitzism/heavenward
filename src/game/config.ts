@@ -50,6 +50,11 @@ export const CONFIG = {
     fleeMinChance: 0.15,
     fleeMaxChance: 0.9,
     qinggongFactor: 1,              // your Qinggong = base realm Power × this × (1 + gear bonus)
+    travelUnitsPerSecond: 12,       // map width percent crossed per second at baseline
+    travelMinSeconds: 1.5,
+    travelMaxSeconds: 8,
+    travelBaseQinggong: 100,        // Qinggong of a fresh cultivator
+    travelSpeedExponent: 0.25,      // speed ∝ (Qinggong / base) ^ this
     battleFixedQi: 100,             // battle Qi before Core Formation, and the minimum after it
     battleFormulaRealm: 2,          // realm index where the formula starts (Core Formation)
     battleQiFraction: 0.016,        // pool = this × accumulated Qi, from that realm on

@@ -1,9 +1,8 @@
 import { CONFIG } from "../game/config";
 import { bossRaidDef } from "../game/definitions/raids";
-import { SECT_RANKS, SECTS, regionName, sectDef } from "../game/definitions/sects";
+import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
 import { itemCount } from "../game/inventory";
 import {
-  joinBlockedReason,
   rankIndex,
   shopBlockedReason,
   taskDone,
@@ -53,35 +52,21 @@ export function SectsScreen({ state, game }: Props) {
   const hidden = undiscoveredSects(state).length;
 
   if (!membership) {
-    const known = SECTS.filter((s) => state.player.sects.known.includes(s.id));
     return (
       <main className="screen">
         <section className="panel">
           <h1>Sects</h1>
-          <p>You belong to no sect. Join one to receive tasks, earn contribution points and buy from its shop.</p>
+          <p>
+            You belong to no sect. Find a sect on the Explore map and walk to its location to join
+            it. A sect gives you tasks, contribution points and a shop.
+          </p>
           {hidden > 0 && (
             <p>
-              {hidden} sect{hidden === 1 ? "" : "s"} remain{hidden === 1 ? "s" : ""} undiscovered. Keep exploring.
+              {hidden} sect{hidden === 1 ? "" : "s"} remain{hidden === 1 ? "s" : ""} undiscovered.
+              Keep exploring.
             </p>
           )}
         </section>
-
-        {known.map((sect) => {
-          const blocked = joinBlockedReason(state, sect.id);
-          return (
-            <section className="panel" key={sect.id}>
-              <h2>{sect.name}</h2>
-              <p>
-                {regionName(sect.region)} · {sect.description}
-              </p>
-              {blocked ? (
-                <p className="blocked">{blocked}</p>
-              ) : (
-                <button onClick={() => game.join(sect.id)}>Join</button>
-              )}
-            </section>
-          );
-        })}
 
         {import.meta.env.DEV && (
           <button className="dev" onClick={game.devKnowAllSects}>
@@ -112,15 +97,7 @@ export function SectsScreen({ state, game }: Props) {
         <p>
           Contribution: {membership.points.toLocaleString()} (earned {membership.earned.toLocaleString()})
         </p>
-        <button
-          onClick={() => {
-            if (window.confirm("Leave the sect? You forfeit all contribution points and your rank.")) {
-              game.leave();
-            }
-          }}
-        >
-          Leave sect
-        </button>
+        <p>{regionName(sect.region)}. To leave the sect, walk to it on the Explore map.</p>
       </section>
 
       <section className="panel">

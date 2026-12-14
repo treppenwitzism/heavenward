@@ -141,6 +141,8 @@ export default function App() {
                         onBattle={game.beginBattle}
                         onOpenSects={() => setTab("sects")}
                         onClose={() => setSelectedId(null)}
+                        onJoin={game.join}
+                        onLeave={game.leave}
                       />
                     )
                   }

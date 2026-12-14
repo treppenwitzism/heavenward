@@ -1,21 +1,24 @@
 import { inheritanceDef } from "../game/definitions/inheritance";
 import { bossRaidDef } from "../game/definitions/raids";
-import { regionName } from "../game/definitions/sects";
+import { regionName, sectDef } from "../game/definitions/sects";
 import { realmBlockedReason } from "../game/inheritance";
 import type { MapLocation } from "../game/map";
 import { raidBlockedReason, type RaidTarget } from "../game/raids";
 import { isAt, positionOf } from "../game/travel";
 import type { GameState } from "../game/types";
+import { joinBlockedReason } from "../game/sects";
 
 interface Props {
   state: GameState;
   location: MapLocation;
   onBattle: (target: RaidTarget) => void;
   onOpenSects: () => void;
+  onJoin: (sectId: string) => void;
+  onLeave: () => void;
   onClose: () => void;
 }
 
-export function LocationPanel({ state, location, onBattle, onOpenSects, onClose }: Props) {
+export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, onLeave, onClose }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
   const here = isAt(state.player, location.id);
@@ -28,6 +31,7 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onClose 
       <p>{regionName(location.region)}</p>
 
       {kind === "abode" && <p>This is your Abode. It is where you cultivate.</p>}
+      {kind === "sect" && <p>{sectDef(ref).description}</p>}
       {kind === "sect" && member && <p>You are a member of this sect.</p>}
       {kind === "boss" && <p>{bossRaidDef(ref).name} waits here. You cannot flee this fight.</p>}
       {kind === "realm" && <p>{inheritanceDef(ref).intro}</p>}
@@ -42,8 +46,29 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onClose 
         </p>
       )}
 
-      {here && kind === "sect" && <button onClick={onOpenSects}>Visit the sect</button>}
-
+      {here && kind === "sect" && (
+        <>
+          {member ? (
+            <>
+              <button onClick={onOpenSects}>Open Sects tab</button>{" "}
+              <button
+                onClick={() => {
+                  if (window.confirm("Leave the sect? You forfeit all contribution points and your rank.")) {
+                    onLeave();
+                  }
+                }}
+              >
+                Leave sect
+              </button>
+            </>
+          ) : joinBlockedReason(state, ref) ? (
+            <p className="blocked">{joinBlockedReason(state, ref)}</p>
+          ) : (
+            <button onClick={() => onJoin(ref)}>Join</button>
+          )}
+        </>
+      )}
+      
       {here && kind === "boss" && (
         <>
           {raidBlockedReason(state, { kind: "boss", id: ref }) ? (

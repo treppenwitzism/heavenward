@@ -61,8 +61,9 @@ export interface SectDef {
   envoy?: SectEnvoy;
   bossTasks: string[];
   shop: SectShopEntry[];
-  realmIndex: number;   
-  elderArts?: string[]; 
+  realmIndex: number;
+  elderArts?: string[];
+  scale: number;
 }
 
 const commonShop: SectShopEntry[] = [
@@ -80,6 +81,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: A scholarly sect that prizes patience and balance.",
     startsKnown: true,
     realmIndex: 0,
+    scale: 2,
     requirements: {},
     bossTasks: ["crimson_ridge_chief"],
     shop: [...commonShop, { itemId: "essence_water", amount: 2, cost: 120, minRank: 1 }],
@@ -91,6 +93,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: A blunt, hardy sect of mountain fighters.",
     startsKnown: true,
     realmIndex: 0,
+    scale: 2,
     requirements: {},
     bossTasks: ["black_pine_gang"],
     shop: [...commonShop, { itemId: "essence_earth", amount: 2, cost: 120, minRank: 1 }],
@@ -102,6 +105,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: Healers and herbalists living among the spring forests.",
     startsKnown: true,
     realmIndex: 0,
+    scale: 1,
     requirements: {},
     bossTasks: [],
     shop: [...commonShop, { itemId: "essence_wood", amount: 2, cost: 120, minRank: 1 }],
@@ -113,6 +117,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: A proud sect of fire cultivators. They accept only the skilled.",
     startsKnown: false,
     realmIndex: 1,
+    scale: 2,
     requirements: { minRealmId: "foundation", element: { id: "fire", mastery: 30 } },
     envoy: {
       name: "Ember Yan",
@@ -133,6 +138,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: A quiet temple devoted to the sword.",
     startsKnown: false,
     realmIndex: 1,
+    scale: 1,
     requirements: { weapon: "sword" },
     envoy: {
       name: "Brother Wen",
@@ -153,6 +159,7 @@ export const SECTS: readonly SectDef[] = [
     description: "PLACEHOLDER: An old order that guards the high passes and hunts the Hollow Moon.",
     startsKnown: false,
     realmIndex: 2,
+    scale: 3,
     requirements: { minRealmId: "core_formation", element: { id: "water", mastery: 40 } },
     envoy: {
       name: "Elder Xueyi",

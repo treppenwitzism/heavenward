@@ -9,6 +9,7 @@ import { advanceTechniques, techniqueRateMultiplier } from "./techniques";
 import type { GameState } from "./types";
 import { inheritanceOf } from "./inheritance";
 import { advanceTravel } from "./travel";
+import { sectAbodeBonus } from "./sects";
 
 export interface SimulationResult {
   state: GameState;
@@ -25,6 +26,7 @@ export function cultivationRate(state: GameState): number {
   const spiritRate = spiritRateMultiplier(spirit);
   const effectRate = effectQiMultiplier(effects);
   const legacyRate = 1 + inheritanceOf(state.player).bonuses.qiRate;
+  const abodeRate = 1 + sectAbodeBonus(state);
   return (
     CONFIG.qiBaseRate *
     rootRate *
@@ -33,6 +35,7 @@ export function cultivationRate(state: GameState): number {
     foundationRate *
     spiritRate *
     legacyRate *
+    abodeRate *
     effectRate
   );
 }

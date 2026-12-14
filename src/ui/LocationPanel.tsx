@@ -5,9 +5,17 @@ import type { MapLocation } from "../game/map";
 import { raidBlockedReason, type RaidTarget } from "../game/raids";
 import { isAt, positionOf } from "../game/travel";
 import type { GameState } from "../game/types";
-import { joinBlockedReason } from "../game/sects";
 import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
 import { sparBlockedReason, sparWins } from "../game/spar";
+import { SPIRIT_STONE } from "../game/definitions/items";
+import { itemCount } from "../game/inventory";
+import {
+  joinBlockedReason,
+  sectAbodeBonus,
+  tradeBlockedReason,
+  tradePrice,
+} from "../game/sects";
+import { ItemLabel } from "./Labels";
 
 interface Props {
   state: GameState;
@@ -17,9 +25,12 @@ interface Props {
   onJoin: (sectId: string) => void;
   onLeave: () => void;
   onClose: () => void;
+  onTrade: (sectId: string, index: number) => void;
+  onSetAbode: () => void;
+  onClearAbode: () => void;
 }
 
-export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, onLeave, onClose }: Props) {
+export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, onLeave, onClose, onTrade, onSetAbode, onClearAbode }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
   const here = isAt(state.player, location.id);
@@ -61,6 +72,18 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
               >
                 Leave sect
               </button>
+              {state.player.sects.abodeSectId === ref ? (
+                <>
+                  <p>
+                    This sect is your Abode: +{(sectAbodeBonus(state) * 100).toFixed(1)}% cultivation.
+                  </p>
+                  <button onClick={onClearAbode}>Return to your own Abode</button>
+                </>
+              ) : (
+                <p>
+                  <button onClick={onSetAbode}>Use as Abode</button>
+                </p>
+              )}
             </>
           ) : joinBlockedReason(state, ref) ? (
             <p className="blocked">{joinBlockedReason(state, ref)}</p>
@@ -94,6 +117,35 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
               </p>
             );
           })}
+        </>
+      )}
+
+      {here && kind === "sect" && !member && (
+        <>
+          <h3>Trade</h3>
+          <p className="hp-note">
+            Outsider prices, paid in spirit stones ({itemCount(state, SPIRIT_STONE)} on hand).
+          </p>
+          {sectDef(ref).shop.map((entry, index) => {
+            if (entry.minRank > 0) return null;
+            const blocked = tradeBlockedReason(state, ref, index);
+            return (
+              <p key={index}>
+                <ItemLabel id={entry.itemId} amount={entry.amount} /> — {tradePrice(entry)} stones{" "}
+                <button disabled={blocked !== null} onClick={() => onTrade(ref, index)}>
+                  Buy
+                </button>
+                {blocked && <span className="hp-note"> {blocked}</span>}
+              </p>
+            );
+          })}
+        </>
+      )}
+
+      {here && kind === "abode" && state.player.sects.abodeSectId && (
+        <>
+          <p>You currently cultivate at {sectDef(state.player.sects.abodeSectId).name}.</p>
+          <button onClick={onClearAbode}>Make this your Abode again</button>
         </>
       )}
 

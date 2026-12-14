@@ -69,7 +69,10 @@ export const CONFIG = {
     artUpgradeCostFactor: 4,        // Qi cost per upgrade
     sparRatios: [0.6, 0.9, 1.3, 2.0], // opponent power vs the sect's realm power: outer, inner, core, elder
     sparCooldownSeconds: 120,
-    sparStones: 3,                    // spirit stones per rank step, scaled by realm
-    sparContribution: 4,              // contribution per rank step, members only
+    sparStones: 3,                  // spirit stones per rank step, scaled by realm
+    sparContribution: 4,            // contribution per rank step, members only
     sparElderDropChance: 0.1,
+    sectRankWins: [0, 3, 3, 1],     // disciples of that rank you must beat to hold it: outer, inner, core, elder
+    sectTradeStonesPerPoint: 0.5,
+    sectAbodeBonus: 0.02,           // per point of sect scale, per rank step
 } as const;

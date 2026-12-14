@@ -1,12 +1,13 @@
 import { CONFIG } from "./config";
 import { ELEMENTS } from "./definitions/innate";
-import { SPIRIT_HERB } from "./definitions/items";
 import { REALMS } from "./definitions/realms";
-import { SECT_RANKS, SECTS, sectDef, type SectDef } from "./definitions/sects";
 import { addItems, itemCount, spendItems } from "./inventory";
 import { unlockRaid } from "./raids";
 import { createRng } from "./rng";
 import type { GameState, SectMembership, SectsState, SectTask } from "./types";
+import { SPIRIT_HERB, SPIRIT_STONE } from "./definitions/items";
+import { SECT_RANKS, SECTS, sectDef, type SectDef, type SectShopEntry } from "./definitions/sects";
+import { sparWins } from "./spar";
 
 export function emptySectsState(): SectsState {
   return { known: SECTS.filter((s) => s.startsKnown).map((s) => s.id), membership: null };
@@ -26,6 +27,90 @@ export function rankIndex(earned: number): number {
     if (earned >= rank.minEarned) index = i;
   });
   return index;
+}
+
+// ---- Rank: contribution earned AND disciples beaten ----
+export function winRank(state: GameState, sectId: string): number {
+  let rank = 0;
+  while (
+    rank + 1 < SECT_RANKS.length &&
+    sparWins(state, sectId, rank + 1) >= CONFIG.sectRankWins[rank + 1]
+  ) {
+    rank++;
+  }
+  return rank;
+}
+
+export function memberRank(state: GameState): number {
+  const membership = state.player.sects.membership;
+  if (!membership) return 0;
+  return Math.min(rankIndex(membership.earned), winRank(state, membership.sectId));
+}
+
+export interface RankUpNeeds {
+  next: (typeof SECT_RANKS)[number];
+  earned: { have: number; need: number };
+  wins: { have: number; need: number };
+}
+
+export function rankUpNeeds(state: GameState): RankUpNeeds | null {
+  const membership = state.player.sects.membership;
+  if (!membership) return null;
+  const rank = memberRank(state);
+  const next = SECT_RANKS[rank + 1];
+  if (!next) return null;
+  const need = CONFIG.sectRankWins[rank + 1];
+  return {
+    next,
+    earned: { have: Math.min(membership.earned, next.minEarned), need: next.minEarned },
+    wins: { have: Math.min(sparWins(state, membership.sectId, rank + 1), need), need },
+  };
+}
+
+// ---- Trade (outsiders) ----
+export function tradePrice(entry: SectShopEntry): number {
+  return Math.max(1, Math.ceil(entry.cost * CONFIG.sectTradeStonesPerPoint));
+}
+
+export function tradeBlockedReason(state: GameState, sectId: string, index: number): string | null {
+  if (!state.player.sects.known.includes(sectId)) return "You haven't discovered this sect.";
+  if (state.player.sects.membership?.sectId === sectId) return "Use the sect shop.";
+  const entry = sectDef(sectId).shop[index];
+  if (!entry) return "Unknown item.";
+  if (entry.minRank > 0) return "Not sold to outsiders.";
+  if (itemCount(state, SPIRIT_STONE) < tradePrice(entry)) return "Not enough spirit stones.";
+  return null;
+}
+
+export function tradeWithSect(state: GameState, sectId: string, index: number): GameState | null {
+  if (tradeBlockedReason(state, sectId, index) !== null) return null;
+  const entry = sectDef(sectId).shop[index];
+  const paid = spendItems(state, [{ id: SPIRIT_STONE, amount: tradePrice(entry) }]);
+  return paid ? addItems(paid, [{ id: entry.itemId, amount: entry.amount }]) : null;
+}
+
+// ---- Sect as Abode ----
+export function sectAbodeBonus(state: GameState): number {
+  const membership = state.player.sects.membership;
+  if (!membership || state.player.sects.abodeSectId !== membership.sectId) return 0;
+  return CONFIG.sectAbodeBonus * sectDef(membership.sectId).scale * (memberRank(state) + 1);
+}
+
+export function makeSectAbode(state: GameState): GameState | null {
+  const membership = state.player.sects.membership;
+  if (!membership || state.player.sects.abodeSectId === membership.sectId) return null;
+  return {
+    ...state,
+    player: { ...state.player, sects: { ...state.player.sects, abodeSectId: membership.sectId } },
+  };
+}
+
+export function leaveSectAbode(state: GameState): GameState | null {
+  if (!state.player.sects.abodeSectId) return null;
+  return {
+    ...state,
+    player: { ...state.player, sects: { ...state.player.sects, abodeSectId: null } },
+  };
 }
 
 // ---- Discovery ----
@@ -76,7 +161,13 @@ export function joinSect(state: GameState, sectId: string, now: number, seed: nu
 
 export function leaveSect(state: GameState): GameState | null {
   if (!state.player.sects.membership) return null;
-  return { ...state, player: { ...state.player, sects: { ...state.player.sects, membership: null } } };
+  return {
+    ...state,
+    player: {
+      ...state.player,
+      sects: { ...state.player.sects, membership: null, abodeSectId: null },
+    },
+  };
 }
 
 // ---- Tasks ----
@@ -172,7 +263,7 @@ export function shopBlockedReason(state: GameState, index: number): string | nul
   if (!membership) return "You are not in a sect.";
   const entry = sectDef(membership.sectId).shop[index];
   if (!entry) return "Unknown item.";
-  if (rankIndex(membership.earned) < entry.minRank) return `Requires ${SECT_RANKS[entry.minRank].name}`;
+  if (memberRank(state) < entry.minRank) return `Requires ${SECT_RANKS[entry.minRank].name}`;
   if (membership.points < entry.cost) return "Not enough contribution points.";
   return null;
 }

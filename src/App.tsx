@@ -143,6 +143,9 @@ export default function App() {
                         onClose={() => setSelectedId(null)}
                         onJoin={game.join}
                         onLeave={game.leave}
+                        onTrade={game.trade}
+                        onSetAbode={game.setSectAbode}
+                        onClearAbode={game.clearSectAbode}
                       />
                     )
                   }

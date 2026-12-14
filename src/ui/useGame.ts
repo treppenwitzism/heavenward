@@ -28,6 +28,9 @@ import {
     leaveSect,
     recordSectProgress,
     refreshSectTasks,
+    tradeWithSect,
+    makeSectAbode,
+    leaveSectAbode
 } from "../game/sects";
 import { battleAction, dismissBattle, startBattle, type BattleAction } from "../game/combat";
 import { startUpgradeExternal } from "../game/externalTechniques";
@@ -35,6 +38,7 @@ import { INHERITANCE_REALMS } from "../game/definitions/inheritance";
 import { discoverRealm } from "../game/inheritance";
 import { playerQinggong } from "../game/qinggong";
 import { startTravel, type Destination } from "../game/travel";
+import { sparOf } from "../game/spar";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -251,6 +255,25 @@ export function useGame() {
     );
     const buy = useCallback((index: number) => applyAction((s) => buyFromShop(s, index)), [applyAction]);
 
+    const trade = useCallback(
+        (sectId: string, index: number) => applyAction((s) => tradeWithSect(s, sectId, index)),
+        [applyAction],
+    );
+    const setSectAbode = useCallback(() => applyAction(makeSectAbode), [applyAction]);
+    const clearSectAbode = useCallback(() => applyAction(leaveSectAbode), [applyAction]);
+
+    const devSparWins = useCallback(
+        () =>
+            applyAction((s) => {
+                const m = s.player.sects.membership;
+                if (!m) return null;
+                const spar = sparOf(s);
+                const wins = { ...spar.wins, [m.sectId]: [0, 9, 9, 9] };
+                return { ...s, player: { ...s.player, sects: { ...s.player.sects, spar: { ...spar, wins } } } };
+            }),
+        [applyAction],
+    );
+
     const devKnowAllSects = useCallback(
         () => applyAction((s) => discoverSects(s, SECTS.map((x) => x.id))),
         [applyAction],
@@ -346,5 +369,9 @@ export function useGame() {
         upgradeArt,
         devFindRealms,
         travelTo,
+        trade,
+        setSectAbode,
+        clearSectAbode,
+        devSparWins,
     };
 }

@@ -2,17 +2,19 @@ import { CONFIG } from "../game/config";
 import { bossRaidDef } from "../game/definitions/raids";
 import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
 import { itemCount } from "../game/inventory";
-import {
-  rankIndex,
-  shopBlockedReason,
-  taskDone,
-  undiscoveredSects,
-} from "../game/sects";
 import type { GameState, SectTask } from "../game/types";
 import { formatTime } from "./format";
 import type { useGame } from "./useGame";
 import type { ReactNode } from "react";
 import { ItemLabel } from "./Labels";
+import {
+  memberRank,
+  rankUpNeeds,
+  sectAbodeBonus,
+  shopBlockedReason,
+  taskDone,
+  undiscoveredSects,
+} from "../game/sects";
 
 type Game = ReturnType<typeof useGame>;
 
@@ -78,8 +80,9 @@ export function SectsScreen({ state, game }: Props) {
   }
 
   const sect = sectDef(membership.sectId);
-  const rank = rankIndex(membership.earned);
-  const nextRank = SECT_RANKS[rank + 1];
+  const rank = memberRank(state);
+  const needs = rankUpNeeds(state);
+  const abodeBonus = sectAbodeBonus(state);
   const refreshIn = Math.max(
     0,
     (membership.tasksRefreshedAt + CONFIG.sectTaskRefreshHours * 3_600_000 - state.meta.lastSimulatedAt) / 1000,
@@ -90,10 +93,18 @@ export function SectsScreen({ state, game }: Props) {
       <section className="panel">
         <h1>{sect.name}</h1>
         <p>{sect.description}</p>
-        <p>
-          Rank: {SECT_RANKS[rank].name}
-          {nextRank && ` (next: ${nextRank.name} at ${nextRank.minEarned} earned)`}
-        </p>
+        <p>Rank: {SECT_RANKS[rank].name}</p>
+        {needs && (
+          <p>
+            To become {needs.next.name}: {needs.earned.have.toLocaleString()} /{" "}
+            {needs.earned.need.toLocaleString()} contribution earned
+            {needs.wins.need > 0 &&
+              `, ${needs.wins.have} / ${needs.wins.need} ${needs.next.name}s beaten in spars`}
+          </p>
+        )}
+        {abodeBonus > 0 && (
+          <p>Your Abode: this sect (+{(abodeBonus * 100).toFixed(1)}% cultivation)</p>
+        )}
         <p>
           Contribution: {membership.points.toLocaleString()} (earned {membership.earned.toLocaleString()})
         </p>
@@ -146,6 +157,9 @@ export function SectsScreen({ state, game }: Props) {
           <button className="dev" onClick={game.devRefreshTasks}>
             Refresh tasks now (dev only)
           </button>
+          <button className="dev" onClick={game.devSparWins}>
+            Grant spar wins (dev only)
+          </button>{" "}
         </>
       )}
     </main>

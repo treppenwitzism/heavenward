@@ -21,6 +21,7 @@ import {
 import { createInitialState } from "./state";
 import { TEST_CHARACTER } from "./testing";
 import type { GameState, SectMembership, SectTask } from "./types";
+import { settleSpar } from "./spar";
 
 const DAY = 24 * 3_600_000;
 const base = () => createInitialState(0, TEST_CHARACTER);
@@ -168,7 +169,15 @@ describe("shop", () => {
     const index = sectDef("azure_cloud_pavilion").shop.findIndex((e) => e.minRank > 0);
     expect(index).toBeGreaterThanOrEqual(0);
     expect(shopBlockedReason(s, index)).toContain("Requires");
-    expect(shopBlockedReason(patch(s, { earned: 300 }), index)).toBeNull();
+    const earned = patch(s, { earned: 300 });
+    expect(shopBlockedReason(earned, index)).toContain("Requires");
+
+    const sectId = earned.player.sects.membership!.sectId;
+    let beaten = earned;
+    for (let i = 0; i < 3; i++) {
+      beaten = settleSpar(beaten, { sectId, rank: 1 }, "victory", null).state;
+    }
+    expect(shopBlockedReason(beaten, index)).toBeNull();
   });
 });
 

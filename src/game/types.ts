@@ -125,6 +125,7 @@ export interface SectsState {
     known: string[];
     membership: SectMembership | null;
     spar?: SparState;
+    abodeSectId?: string | null;
 }
 
 export interface ExplorationState {
@@ -157,6 +158,6 @@ export interface TravelState {
 }
 
 export interface SparState {
-    wins: Record<string, number[]>; 
-    readyAt: Record<string, number>; 
+    wins: Record<string, number[]>;
+    readyAt: Record<string, number>;
 }

@@ -85,8 +85,8 @@ Rules of thumb:
 
 ### Map travel (Phase B)
 
-- [ ] `src/assets/map/char_marker.png`, 48x16: three 16x16 frames of character on the map (idle, walk 1, walk 2). Face right; the game flips it for left.
-- [ ] `src/assets/map/dest_marker.png`, 24x12: two 12x12 frames of a small destination flag, so it can blink.
+- [x] `src/assets/map/char_marker.png`, 48x16: three 16x16 frames of character on the map (idle, walk 1, walk 2).
+- [x] `src/assets/map/dest_marker.png`, 24x12: two 12x12 frames of a small destination flag, so it can blink.
 
 ### Priority 3: later
 

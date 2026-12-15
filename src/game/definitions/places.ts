@@ -7,6 +7,8 @@ export interface PlaceDef {
     region: string;
     description: string;
     startsKnown: boolean;
+    gear?: string[];
+    arts?: string[];
 }
 
 export const PLACES: readonly PlaceDef[] = [
@@ -15,7 +17,7 @@ export const PLACES: readonly PlaceDef[] = [
         description: "PLACEHOLDER: A quiet river village where travellers stop to trade and trade stories."
     },
     {
-        id: "echoing_cave", kind: "cave", name: "Echoing Cave", region: "eastern_vale", startsKnown: false,
+        id: "echoing_cave", kind: "cave", name: "Echoing Cave", region: "eastern_vale", startsKnown: false, gear: ["spirit_silk_robe"],
         description: "PLACEHOLDER: A cave whose walls hum with old Qi."
     },
     {

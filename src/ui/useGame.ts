@@ -41,6 +41,10 @@ import { startTravel, type Destination } from "../game/travel";
 import { sparOf } from "../game/spar";
 import { buyAtVillage, buyRumour, postBounties } from "../game/places";
 import { endRest, startRest } from "../game/rest";
+import { visitPlace, type PlaceAction } from "../game/placeActions";
+import { PLACES } from "../game/definitions/places";
+import { ABODE_SPOT, SPOTS } from "../game/definitions/map";
+import { discoverPlace } from "../game/places";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -350,6 +354,41 @@ export function useGame() {
         [applyAction],
     );
 
+    const devRevealAll = useCallback(
+        () =>
+            applyAction((s) => {
+                let next = discoverSects(s, SECTS.map((x) => x.id));
+                next = PLACES.reduce((acc, p) => discoverPlace(acc, p.id), next);
+                next = BOSS_RAIDS.reduce((acc, b) => unlockRaid(acc, b.id) ?? acc, next);
+                next = INHERITANCE_REALMS.reduce((acc, r) => discoverRealm(acc, r.id), next);
+                return next;
+            }),
+        [applyAction],
+    );
+
+    const devTeleport = useCallback(
+        (regionId: string) =>
+            applyAction((s) => {
+                const spot = SPOTS[`abode:${regionId}`] ?? ABODE_SPOT;
+                return {
+                    ...s,
+                    player: {
+                        ...s.player,
+                        travel: undefined,
+                        rest: null,
+                        position: { region: regionId, x: spot.x, y: spot.y, at: `abode:${regionId}` },
+                    },
+                };
+            }),
+        [applyAction],
+    );
+
+    const visitSite = useCallback(
+        (placeId: string, action: PlaceAction) =>
+            applyAction((s) => visitPlace(s, placeId, action, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -398,5 +437,8 @@ export function useGame() {
         readBoard,
         restAt,
         endRestNow,
+        visitSite,
+        devRevealAll,
+        devTeleport,
     };
 }

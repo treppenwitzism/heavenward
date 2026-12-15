@@ -34,6 +34,13 @@ export const SPOTS: Record<string, MapSpot> = {
   "boss:hollow_moon_sect": { x: 566, y: 146 },
   "sect:frostpeak_order": { x: 372, y: 25 },
   "sect:silent_blade_temple": { x: 146, y: 106 },
+  "place:stonebridge": { x: 429, y: 167 },
+  "place:frostgate_hamlet": { x: 338, y: 115 },
+  "place:willow_ford": { x: 366, y: 209 },
+  "place:echoing_cave": { x: 60, y: 138 },
+  "place:weeping_willow_shrine": { x: 473, y: 102 },
+  "place:broken_watchtower": { x: 244, y: 114 },
+  "place:frozen_hollow": { x: 160, y: 284 },
 };
 
 export const ABODE_SPOT: MapSpot = { x: 320, y: 320 };

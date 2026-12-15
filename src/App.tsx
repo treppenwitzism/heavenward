@@ -120,6 +120,8 @@ export default function App() {
                 }}
                 walker={state.player}
                 onTravel={game.travelTo}
+                onDevReveal={game.devRevealAll}
+                onDevTeleport={game.devTeleport}
               />
               <div className="pane map-side">
                 <ExplorationScreen
@@ -151,6 +153,7 @@ export default function App() {
                         onBoard={game.readBoard}
                         onRest={game.restAt}
                         onStopRest={game.endRestNow}
+                        onVisit={game.visitSite}
                       />
                     )
                   }

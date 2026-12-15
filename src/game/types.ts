@@ -168,4 +168,5 @@ export interface PlacesState {
     found: string[];
     readyAt: Record<string, number>;
     lastRumour: string | null;
+    results?: Record<string, string>;
 }

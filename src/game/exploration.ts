@@ -9,6 +9,7 @@ import { unlockRaid } from "./raids";
 import { regionName, sectDef, type SectDef, type SectEnvoy } from "./definitions/sects";
 import { discoverSects, undiscoveredSects } from "./sects";
 import { discoverableRealms, discoverRealm } from "./inheritance";
+import { discoverPlace, hiddenPlaces } from "./places";
 
 type Reward = { id: string; amount: number };
 
@@ -149,6 +150,22 @@ export function explore(state: GameState, now: number, nextSeed: number): Explor
                 `You find your way to the ${sect.name} in the ${regionName(sect.region)}. You can now consider joining.`,
             ),
         };
+    }
+
+    const hiddenSites = hiddenPlaces(state);
+    if (hiddenSites.length > 0) {
+        const siteRng = createRng(exploration.seed ^ 0x2545f491);
+        if (siteRng() < CONFIG.placeDiscoveryChance) {
+            const place = hiddenSites[Math.floor(siteRng() * hiddenSites.length)];
+            return {
+                state: settle(discoverPlace(state, place.id)),
+                report: makeReport(
+                    "discovery",
+                    `${place.name} discovered`,
+                    `You come across ${place.name} in the ${regionName(place.region)}. It is now marked on your map.`,
+                ),
+            };
+        }
     }
 
     switch (pickEvent(rng)) {

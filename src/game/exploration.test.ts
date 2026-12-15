@@ -9,6 +9,9 @@ import { SECTS } from "./definitions/sects";
 import { answerSectInvite, currentSectInvite } from "./exploration";
 import { maxHp } from "./battle";
 import { battleAction } from "./combat";
+import { placesOf } from "./places";
+import { rollCharacter } from "./character";
+import { createRng } from "./rng";
 
 const NOW = 1_000_000;
 const base = () => createInitialState(0, TEST_CHARACTER);
@@ -209,5 +212,21 @@ describe("sect invitations", () => {
         const out = answerSectInvite(s, false)!;
         expect(out.state.player.sects.known).not.toContain(sect.id);
         expect(out.state.player.exploration.pending).toBeNull();
+    });
+});
+
+describe("exploration finds places", () => {
+    it("sometimes comes across a hidden place", () => {
+        const base = createInitialState(0, rollCharacter(createRng(7)));
+        let found = false;
+        for (let seed = 1; seed <= 500 && !found; seed++) {
+            const state = {
+                ...base,
+                player: { ...base.player, exploration: { ...base.player.exploration, seed } },
+            };
+            const out = explore(state, 10 ** 9, 1);
+            found = !!out && placesOf(out.state).found.length === 1;
+        }
+        expect(found).toBe(true);
     });
 });

@@ -36,6 +36,8 @@ interface Props {
   onSelect: (id: string) => void;
   onRegion: (id: string) => void;
   onTravel: (to: Destination) => void;
+  onDevReveal: () => void;
+  onDevTeleport: (regionId: string) => void;
 }
 
 const pctX = (x: number) => `${(x / MAP_WIDTH) * 100}%`;
@@ -49,6 +51,8 @@ export function RegionMap({
   onSelect,
   onRegion,
   onTravel,
+  onDevReveal,
+  onDevTeleport,
 }: Props) {
   // Dev only
   const [placed, setPlaced] = useState<Record<string, { x: number; y: number }>>({});
@@ -93,6 +97,16 @@ export function RegionMap({
             {r.name}
           </button>
         ))}
+        {import.meta.env.DEV && (
+          <>
+            <button className="dev" onClick={onDevReveal}>
+              Reveal all (dev)
+            </button>
+            <button className="dev" disabled={here} onClick={() => onDevTeleport(regionId)}>
+              Move here (dev)
+            </button>
+          </>
+        )}
       </div>
       <div
         className="map-canvas"
@@ -139,17 +153,19 @@ export function RegionMap({
           />
         )}
       </div>
-      {import.meta.env.DEV && (
-        <textarea
-          className="map-dev-output"
-          readOnly
-          rows={Math.max(2, Object.keys(placed).length + 1)}
-          placeholder="Dev: select a marker, then Shift+click the map to move it. Lines to paste into SPOTS appear here."
-          value={Object.entries(placed)
-            .map(([id, p]) => `  "${id}": { x: ${p.x}, y: ${p.y} },`)
-            .join("\n")}
-        />
-      )}
-    </div>
+      {
+        import.meta.env.DEV && (
+          <textarea
+            className="map-dev-output"
+            readOnly
+            rows={Math.max(2, Object.keys(placed).length + 1)}
+            placeholder="Dev: select a marker, then Shift+click the map to move it. Lines to paste into SPOTS appear here."
+            value={Object.entries(placed)
+              .map(([id, p]) => `  "${id}": { x: ${p.x}, y: ${p.y} },`)
+              .join("\n")}
+          />
+        )
+      }
+    </div >
   );
 }

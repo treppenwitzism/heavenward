@@ -26,6 +26,13 @@ import { sparBlockedReason, sparWins } from "../game/spar";
 import { isAt, positionOf } from "../game/travel";
 import type { GameState } from "../game/types";
 import { ItemLabel } from "./Labels";
+import {
+  PLACE_ACTIONS,
+  PLACE_ACTION_LABELS,
+  offeringCost,
+  placeActionBlockedReason,
+  type PlaceAction,
+} from "../game/placeActions";
 
 interface Props {
   state: GameState;
@@ -43,6 +50,7 @@ interface Props {
   onRest: (locationId: string) => void;
   onStopRest: () => void;
   onClose: () => void;
+  onVisit: (placeId: string, action: PlaceAction) => void;
 }
 
 export function LocationPanel({
@@ -61,6 +69,7 @@ export function LocationPanel({
   onRest,
   onStopRest,
   onClose,
+  onVisit,
 }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
@@ -225,6 +234,26 @@ export function LocationPanel({
             Read the board
           </button>
           {boardBlocked && <span className="hp-note"> {boardBlocked}</span>}
+        </>
+      )}
+
+      {here && isPlace && kind !== "village" && (
+        <>
+          <h3>{kind === "shrine" ? "Pay your respects" : "Explore the site"}</h3>
+          {placesOf(state).results?.[ref] && <p>{placesOf(state).results![ref]}</p>}
+          {PLACE_ACTIONS.map((action) => {
+            const blocked = placeActionBlockedReason(state, ref, action);
+            return (
+              <p key={action}>
+                <button disabled={blocked !== null} onClick={() => onVisit(ref, action)}>
+                  {action === "offering"
+                    ? `${PLACE_ACTION_LABELS[action]} (${offeringCost(state)} stones)`
+                    : PLACE_ACTION_LABELS[action]}
+                </button>
+                {blocked && <span className="hp-note"> {blocked}</span>}
+              </p>
+            );
+          })}
         </>
       )}
 

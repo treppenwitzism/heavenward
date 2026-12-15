@@ -79,4 +79,10 @@ export const CONFIG = {
     innStones: 8,                   // inn stay, scaled by realm
     rumourStones: 10,               // one rumour, scaled by realm
     bountyStones: 40,               // stone bounty posted on a boss, scaled by the boss's realm
+    placeDiscoveryChance: 0.12,     // chance an exploration finds a hidden place
+    placeCooldownSeconds: 900,      // per place, after any action there
+    placeMeditateMinutes: 10,       // minutes of cultivation gained by meditating
+    searchGearChance: 0.08,
+    searchArtChance: 0.05,
+    offeringStones: 20,             // scaled by realm
 } as const;

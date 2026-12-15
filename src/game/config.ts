@@ -75,4 +75,8 @@ export const CONFIG = {
     sectRankWins: [0, 3, 3, 1],     // disciples of that rank you must beat to hold it: outer, inner, core, elder
     sectTradeStonesPerPoint: 0.5,
     sectAbodeBonus: 0.02,           // per point of sect scale, per rank step
+    restRecoveryFactor: 3,          // injuries heal this many times faster while resting
+    innStones: 8,                   // inn stay, scaled by realm
+    rumourStones: 10,               // one rumour, scaled by realm
+    bountyStones: 40,               // stone bounty posted on a boss, scaled by the boss's realm
 } as const;

@@ -1,4 +1,6 @@
-export type LocationKind = "sect" | "boss" | "realm" | "abode";
+export type LocationKind =
+  | "sect" | "boss" | "realm" | "abode"
+  | "village" | "cave" | "ruin" | "shrine";
 export type MarkerTone = "peaceful" | "hostile" | "special" | "unknown";
 
 export interface MapSpot {

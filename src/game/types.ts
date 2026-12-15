@@ -84,6 +84,8 @@ export interface PlayerState {
     inheritance?: InheritanceState;
     position?: MapPosition;
     travel?: TravelState;
+    places?: PlacesState;
+    rest?: { at: string } | null;
 }
 
 export interface MetaState {
@@ -160,4 +162,10 @@ export interface TravelState {
 export interface SparState {
     wins: Record<string, number[]>;
     readyAt: Record<string, number>;
+}
+
+export interface PlacesState {
+    found: string[];
+    readyAt: Record<string, number>;
+    lastRumour: string | null;
 }

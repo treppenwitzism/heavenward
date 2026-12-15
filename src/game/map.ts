@@ -12,6 +12,8 @@ import { BOSS_RAIDS, bossRaidDef } from "./definitions/raids";
 import { SECTS, sectDef } from "./definitions/sects";
 import { inheritanceOf } from "./inheritance";
 import type { GameState } from "./types";
+import { PLACES, placeDef, type PlaceKind } from "./definitions/places";
+import { isPlaceKnown } from "./places";
 
 export interface MapLocation {
   id: string;     // "<kind>:<ref>"
@@ -23,6 +25,13 @@ export interface MapLocation {
   x: number;
   y: number;
 }
+
+const PLACE_TONE: Record<PlaceKind, MarkerTone> = {
+  village: "peaceful",
+  cave: "unknown",
+  ruin: "unknown",
+  shrine: "special",
+};
 
 type Candidate = Omit<MapLocation, "x" | "y">;
 
@@ -37,6 +46,16 @@ function candidates(regionId: string): Candidate[] {
   for (const r of INHERITANCE_REALMS.filter((r) => REALM_REGION[r.id] === regionId)) {
     list.push({ id: `realm:${r.id}`, ref: r.id, kind: "realm", tone: "special", region: regionId, name: inheritanceDef(r.id).name });
   }
+  for (const p of PLACES.filter((p) => p.region === regionId)) {
+    list.push({
+      id: `place:${p.id}`,
+      ref: p.id,
+      kind: p.kind,
+      tone: PLACE_TONE[p.kind],
+      region: regionId,
+      name: p.name,
+    });
+  }
   return list;
 }
 
@@ -50,6 +69,11 @@ function isVisible(state: GameState, loc: Candidate): boolean {
       const inheritance = inheritanceOf(state.player);
       return inheritance.found.includes(loc.ref) && !inheritance.cleared.includes(loc.ref);
     }
+    case "village":
+    case "cave":
+    case "ruin":
+    case "shrine":
+      return isPlaceKnown(state, placeDef(loc.ref));
     case "abode":
       return true;
   }

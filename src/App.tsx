@@ -146,6 +146,11 @@ export default function App() {
                         onTrade={game.trade}
                         onSetAbode={game.setSectAbode}
                         onClearAbode={game.clearSectAbode}
+                        onVillageBuy={game.villageBuy}
+                        onRumour={game.hearRumour}
+                        onBoard={game.readBoard}
+                        onRest={game.restAt}
+                        onStopRest={game.endRestNow}
                       />
                     )
                   }

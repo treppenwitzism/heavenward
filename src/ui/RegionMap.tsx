@@ -9,7 +9,12 @@ import labelHover from "../assets/ui/map_label_hover.png";
 import charSheet from "../assets/map/char_marker.png";
 import destSheet from "../assets/map/dest_marker.png";
 
-const LETTER: Record<LocationKind, string> = { sect: "S", boss: "B", realm: "R", abode: "A" };
+const LETTER: Record<LocationKind, string> = {
+  sect: "S", boss: "B", realm: "R", abode: "A",
+  village: "V", cave: "C", ruin: "U", shrine: "H",
+};
+
+const GLYPH_FILE: Partial<Record<LocationKind, string>> = { shrine: "sect" };
 
 const regionArt = import.meta.glob("../assets/map/region_*.png", {
   eager: true,
@@ -49,7 +54,7 @@ export function RegionMap({
   const [placed, setPlaced] = useState<Record<string, { x: number; y: number }>>({});
 
   const pos = positionOf(walker);
-  const here = pos.region === regionId; 
+  const here = pos.region === regionId;
   const travel = walker.travel && walker.travel.region === regionId ? walker.travel : null;
   const charAt = travel ? travel.to : pos;
   const seconds = travel ? (travel.arrivesAt - travel.startedAt) / 1000 : 0;
@@ -96,7 +101,7 @@ export function RegionMap({
       >
         {locations.map((loc) => {
           const at = placed[loc.id] ?? loc;
-          const glyph = glyphs[`../assets/icons/map/${loc.kind}.png`];
+          const glyph = glyphs[`../assets/icons/map/${GLYPH_FILE[loc.kind] ?? loc.kind}.png`];
           return (
             <button
               key={loc.id}

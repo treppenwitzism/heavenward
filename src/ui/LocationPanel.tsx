@@ -1,20 +1,30 @@
+import { CONFIG } from "../game/config";
+import { SPIRIT_STONE } from "../game/definitions/items";
 import { inheritanceDef } from "../game/definitions/inheritance";
+import { VILLAGE_GOODS, placeDef } from "../game/definitions/places";
 import { bossRaidDef } from "../game/definitions/raids";
+import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
+import { itemCount } from "../game/inventory";
 import { realmBlockedReason } from "../game/inheritance";
 import type { MapLocation } from "../game/map";
+import {
+  boardBlockedReason,
+  placesOf,
+  rumourBlockedReason,
+  rumourCost,
+  villageBlockedReason,
+} from "../game/places";
 import { raidBlockedReason, type RaidTarget } from "../game/raids";
-import { isAt, positionOf } from "../game/travel";
-import type { GameState } from "../game/types";
-import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
-import { sparBlockedReason, sparWins } from "../game/spar";
-import { SPIRIT_STONE } from "../game/definitions/items";
-import { itemCount } from "../game/inventory";
+import { innCost, isAbodeSpot, isResting, restBlockedReason } from "../game/rest";
 import {
   joinBlockedReason,
   sectAbodeBonus,
   tradeBlockedReason,
   tradePrice,
 } from "../game/sects";
+import { sparBlockedReason, sparWins } from "../game/spar";
+import { isAt, positionOf } from "../game/travel";
+import type { GameState } from "../game/types";
 import { ItemLabel } from "./Labels";
 
 interface Props {
@@ -24,18 +34,49 @@ interface Props {
   onOpenSects: () => void;
   onJoin: (sectId: string) => void;
   onLeave: () => void;
-  onClose: () => void;
   onTrade: (sectId: string, index: number) => void;
   onSetAbode: () => void;
   onClearAbode: () => void;
+  onVillageBuy: (index: number) => void;
+  onRumour: () => void;
+  onBoard: () => void;
+  onRest: (locationId: string) => void;
+  onStopRest: () => void;
+  onClose: () => void;
 }
 
-export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, onLeave, onClose, onTrade, onSetAbode, onClearAbode }: Props) {
+export function LocationPanel({
+  state,
+  location,
+  onBattle,
+  onOpenSects,
+  onJoin,
+  onLeave,
+  onTrade,
+  onSetAbode,
+  onClearAbode,
+  onVillageBuy,
+  onRumour,
+  onBoard,
+  onRest,
+  onStopRest,
+  onClose,
+}: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
   const here = isAt(state.player, location.id);
   const walkingHere = state.player.travel?.toId === location.id;
   const otherRegion = positionOf(state.player).region !== location.region;
+  const isPlace = kind === "village" || kind === "cave" || kind === "ruin" || kind === "shrine";
+
+  const restable = here && (isAbodeSpot(state, location.id) || kind === "village");
+  const resting = restable && isResting(state.player);
+  const restBlocked = restable && !resting ? restBlockedReason(state, location.id) : null;
+
+  const { raids } = state.player;
+  const posted = raids.unlocked.filter((id) => raids.bounties[id]);
+  const rumourBlocked = rumourBlockedReason(state);
+  const boardBlocked = boardBlockedReason(state);
 
   return (
     <section className="panel">
@@ -47,6 +88,7 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
       {kind === "sect" && member && <p>You are a member of this sect.</p>}
       {kind === "boss" && <p>{bossRaidDef(ref).name} waits here. You cannot flee this fight.</p>}
       {kind === "realm" && <p>{inheritanceDef(ref).intro}</p>}
+      {isPlace && <p>{placeDef(ref).description}</p>}
 
       {!here && (
         <p className="blocked">
@@ -142,10 +184,66 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
         </>
       )}
 
-      {here && kind === "abode" && state.player.sects.abodeSectId && (
+      {here && kind === "village" && (
         <>
-          <p>You currently cultivate at {sectDef(state.player.sects.abodeSectId).name}.</p>
-          <button onClick={onClearAbode}>Make this your Abode again</button>
+          <h3>Trade</h3>
+          <p className="hp-note">Paid in spirit stones ({itemCount(state, SPIRIT_STONE)} on hand).</p>
+          {VILLAGE_GOODS.map((entry, index) => {
+            const blocked = villageBlockedReason(state, index);
+            return (
+              <p key={index}>
+                <ItemLabel id={entry.itemId} amount={entry.amount} /> — {entry.price} stones{" "}
+                <button disabled={blocked !== null} onClick={() => onVillageBuy(index)}>
+                  Buy
+                </button>
+                {blocked && <span className="hp-note"> {blocked}</span>}
+              </p>
+            );
+          })}
+
+          <h3>Rumours</h3>
+          {placesOf(state).lastRumour && <p>{placesOf(state).lastRumour}</p>}
+          <button disabled={rumourBlocked !== null} onClick={onRumour}>
+            Hear a rumour ({rumourCost(state)} stones)
+          </button>
+          {rumourBlocked && <span className="hp-note"> {rumourBlocked}</span>}
+
+          <h3>Bounty board</h3>
+          {posted.length === 0 ? (
+            <p>No bounties are posted.</p>
+          ) : (
+            posted.map((id) => (
+              <p key={id}>
+                {bossRaidDef(id).name}:{" "}
+                {raids.bounties[id].map((b) => (
+                  <ItemLabel key={b.id} id={b.id} amount={b.amount} />
+                ))}
+              </p>
+            ))
+          )}
+          <button disabled={boardBlocked !== null} onClick={onBoard}>
+            Read the board
+          </button>
+          {boardBlocked && <span className="hp-note"> {boardBlocked}</span>}
+        </>
+      )}
+
+      {restable && (
+        <>
+          <h3>Rest</h3>
+          {resting ? (
+            <>
+              <p>You are resting. Injuries heal {CONFIG.restRecoveryFactor}× faster.</p>
+              <button onClick={onStopRest}>Stop resting</button>
+            </>
+          ) : (
+            <>
+              <button disabled={restBlocked !== null} onClick={() => onRest(location.id)}>
+                {kind === "village" ? `Rest at the inn (${innCost(state)} stones)` : "Rest"}
+              </button>
+              {restBlocked && <span className="hp-note"> {restBlocked}</span>}
+            </>
+          )}
         </>
       )}
 
@@ -179,7 +277,16 @@ export function LocationPanel({ state, location, onBattle, onOpenSects, onJoin, 
         </>
       )}
 
-      <button onClick={onClose}>Close</button>
+      {here && kind === "abode" && state.player.sects.abodeSectId && (
+        <>
+          <p>You currently cultivate at {sectDef(state.player.sects.abodeSectId).name}.</p>
+          <button onClick={onClearAbode}>Make this your Abode again</button>
+        </>
+      )}
+
+      <p>
+        <button onClick={onClose}>Close</button>
+      </p>
     </section>
   );
 }

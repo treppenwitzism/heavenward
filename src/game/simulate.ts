@@ -1,7 +1,7 @@
 import { CONFIG } from "./config";
 import { rootGrade } from "./definitions/innate";
 import { REALMS, stageCost } from "./definitions/realms";
-import { effectQiMultiplier } from "./effects";
+import { effectQiMultiplier, effectTickRate } from "./effects";
 import { advanceExternalTechniques } from "./externalTechniques";
 import { foundationRateMultiplier } from "./foundation";
 import { advanceSpirit, spiritRateMultiplier } from "./spirit";
@@ -74,7 +74,10 @@ function step(state: GameState, dtSec: number): { state: GameState; qiGained: nu
   const external = advanceExternalTechniques(state.player, dtSec);
 
   const effects = state.player.effects
-    .map((e) => ({ ...e, remainingSeconds: e.remainingSeconds - dtSec }))
+    .map((e) => ({
+      ...e,
+      remainingSeconds: e.remainingSeconds - dtSec * effectTickRate(state, e),
+    }))
     .filter((e) => e.remainingSeconds > 0);
 
   return {
@@ -108,7 +111,7 @@ export function simulate(state: GameState, now: number): SimulationResult {
 
   while (remaining > 0) {
     const live = current.player.effects.filter((e) => e.remainingSeconds > 0);
-    const dt = Math.min(remaining, ...live.map((e) => e.remainingSeconds));
+    const dt = Math.min(remaining, ...live.map((e) => e.remainingSeconds / effectTickRate(current, e)));
     const result = step(current, dt);
     current = result.state;
     qiGained += result.qiGained;

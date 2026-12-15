@@ -1,5 +1,7 @@
 import { INJURY_EFFECT_IDS, effectDef, type InjurySeverity } from "./definitions/effects";
 import type { ActiveEffect, GameState } from "./types";
+import { CONFIG } from "./config";
+import { isResting } from "./rest";
 
 export function effectQiMultiplier(effects: ActiveEffect[]): number {
   return effects.reduce((product, e) => product * effectDef(e.id).qiMultiplier, 1);
@@ -26,4 +28,10 @@ export function addInjury(state: GameState, severity: InjurySeverity): GameState
       effects: [...others, { id: def.id, remainingSeconds: def.durationSeconds }],
     },
   };
+}
+
+export function effectTickRate(state: GameState, effect: ActiveEffect): number {
+  return effectDef(effect.id).group === "injury" && isResting(state.player)
+    ? CONFIG.restRecoveryFactor
+    : 1;
 }

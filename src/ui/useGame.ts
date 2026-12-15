@@ -39,6 +39,8 @@ import { discoverRealm } from "../game/inheritance";
 import { playerQinggong } from "../game/qinggong";
 import { startTravel, type Destination } from "../game/travel";
 import { sparOf } from "../game/spar";
+import { buyAtVillage, buyRumour, postBounties } from "../game/places";
+import { endRest, startRest } from "../game/rest";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -311,10 +313,28 @@ export function useGame() {
         (to: Destination) =>
             applyAction((s, now) => {
                 if (s.player.battle) return null;
-                return { ...s, player: startTravel(s.player, to, now, playerQinggong(s)) };
+                return {
+                    ...s,
+                    player: { ...startTravel(s.player, to, now, playerQinggong(s)), rest: null },
+                };
             }),
         [applyAction],
     );
+
+    const villageBuy = useCallback(
+        (index: number) => applyAction((s) => buyAtVillage(s, index)),
+        [applyAction],
+    );
+    const hearRumour = useCallback(
+        () => applyAction((s) => buyRumour(s, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+    const readBoard = useCallback(() => applyAction(postBounties), [applyAction]);
+    const restAt = useCallback(
+        (locationId: string) => applyAction((s) => startRest(s, locationId)),
+        [applyAction],
+    );
+    const endRestNow = useCallback(() => applyAction(endRest), [applyAction]);
 
     const awaken = useCallback(() => {
         const current = stateRef.current;
@@ -373,5 +393,10 @@ export function useGame() {
         setSectAbode,
         clearSectAbode,
         devSparWins,
+        villageBuy,
+        hearRumour,
+        readBoard,
+        restAt,
+        endRestNow,
     };
 }

@@ -7,6 +7,7 @@ import { emptyExternalState } from "./externalTechniques";
 import { emptyRaidState } from "./raids";
 import { emptyExplorationState } from "./exploration";
 import { emptySectsState } from "./sects";
+import { DEFAULT_PHYSIQUE } from "./physique";
 
 export const SAVE_VERSION = 11;
 
@@ -22,6 +23,7 @@ export function createInitialState(now: number, character: Character): GameState
             temperingSeconds: 0,
             root: character.root,
             rootBone: character.rootBone,
+            physique: character.physique ?? DEFAULT_PHYSIQUE,
             elementalMastery: startingMastery(character.root),
             techniques: emptyTechniqueState(),
             inventory: {},

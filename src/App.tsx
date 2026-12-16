@@ -162,7 +162,13 @@ export default function App() {
             </div>
           )}
           {tab === "sects" && <SectsScreen state={state} game={game} />}
-          {tab === "character" && <CharacterScreen state={state} onUnequip={game.unequipGear} />}
+          {tab === "character" && (
+            <CharacterScreen
+              state={state}
+              onUnequip={game.unequipGear}
+              onDevPhysique={game.devRerollPhysique}
+            />
+          )}
         </div>
       )}
 

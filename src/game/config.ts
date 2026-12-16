@@ -85,4 +85,5 @@ export const CONFIG = {
     searchGearChance: 0.08,
     searchArtChance: 0.05,
     offeringStones: 20,             // scaled by realm
+    comprehensionLearning: 0.15,    // learning speed bonus at Comprehension 100 (neutral at 25)
 } as const;

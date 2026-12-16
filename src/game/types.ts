@@ -7,6 +7,7 @@ import type {
 
 import type { EquipSlot } from "./definitions/items";
 import type { BattleState } from "./combat";
+import type { PhysiqueId } from "./definitions/physique";
 
 export interface SpiritualRoot {
     gradeId: RootGradeId;
@@ -86,6 +87,7 @@ export interface PlayerState {
     travel?: TravelState;
     places?: PlacesState;
     rest?: { at: string } | null;
+    physique?: PhysiqueState;
 }
 
 export interface MetaState {
@@ -169,4 +171,15 @@ export interface PlacesState {
     readyAt: Record<string, number>;
     lastRumour: string | null;
     results?: Record<string, string>;
+}
+
+export interface PhysiqueState {
+    id: PhysiqueId;
+    comprehension: number;
+}
+
+export interface Character {
+    root: SpiritualRoot;
+    rootBone: RootBone;
+    physique?: PhysiqueState;
 }

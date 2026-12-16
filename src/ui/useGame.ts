@@ -4,7 +4,7 @@ import { simulate, type SimulationResult } from "../game/simulate";
 import { createInitialState } from "../game/state";
 import type { GameState } from "../game/types";
 import { breakthrough } from "../game/breakthrough";
-import { rollCharacter } from "../game/character";
+import { rollCharacter, rollPhysique } from "../game/character";
 import { consumeItem } from "../game/consumables";
 import { grantStarterKit } from "../game/inventory";
 import { equipTechnique, startLearning, upgradeTechnique } from "../game/techniques";
@@ -45,6 +45,7 @@ import { visitPlace, type PlaceAction } from "../game/placeActions";
 import { PLACES } from "../game/definitions/places";
 import { ABODE_SPOT, SPOTS } from "../game/definitions/map";
 import { discoverPlace } from "../game/places";
+import { createRng } from "../game/rng";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -389,6 +390,18 @@ export function useGame() {
         [applyAction],
     );
 
+    const devRerollPhysique = useCallback(
+        () =>
+            applyAction((s) => ({
+                ...s,
+                player: {
+                    ...s.player,
+                    physique: rollPhysique(createRng(Math.floor(Math.random() * 2 ** 31))),
+                },
+            })),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -440,5 +453,6 @@ export function useGame() {
         visitSite,
         devRevealAll,
         devTeleport,
+        devRerollPhysique,
     };
 }

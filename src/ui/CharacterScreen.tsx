@@ -10,16 +10,20 @@ import { InnateTraits } from "./InnateTraits";
 import { Icon } from "./Icon";
 import { ItemLabel } from "./Labels";
 import standing from "../assets/sprites/player_standing.png";
+import { comprehensionRank } from "../game/definitions/physique";
+import { comprehensionOf } from "../game/physique";
 
 interface Props {
   state: GameState;
   onUnequip: (slot: EquipSlot) => void;
+  onDevPhysique: () => void
 }
 
-export function CharacterScreen({ state, onUnequip }: Props) {
+export function CharacterScreen({ state, onUnequip, onDevPhysique }: Props) {
   const { lifetimeQi, spirit, equipment } = state.player;
   const band = spiritBand(spirit);
   const power = powerLevel(state);
+  const comprehension = comprehensionOf(state.player);
 
   return (
     <main className="screen">
@@ -87,8 +91,16 @@ export function CharacterScreen({ state, onUnequip }: Props) {
             Spirit: {Math.floor(spirit)} / 100 ({band.name})
           </span>
         </p>
-        <p>Constitution, Comprehension and Foundation arrive with later systems.</p>
+        <p>
+          Comprehension: {comprehension} ({comprehensionRank(comprehension)})
+        </p>
+        <p>Constitution and Foundation arrive with later systems.</p>
       </section>
+      {import.meta.env.DEV && (
+        <button className="dev" onClick={onDevPhysique}>
+          Reroll Physique (dev only)
+        </button>
+      )}
     </main>
   );
 }

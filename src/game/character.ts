@@ -9,7 +9,16 @@ import {
   type ElementId,
 } from "./definitions/innate";
 import { pickWeighted, randomInt, type Rng } from "./rng";
-import type { Character, SpiritualRoot } from "./types";
+import type { Character, PhysiqueState, SpiritualRoot } from "./types";
+import { PHYSIQUES } from "./definitions/physique";
+
+export function rollPhysique(rng: Rng): PhysiqueState {
+  const physique = pickWeighted(PHYSIQUES, (p) => p.weight, rng);
+  return {
+    id: physique.id,
+    comprehension: randomInt(physique.minComprehension, physique.maxComprehension, rng),
+  };
+}
 
 export function rollCharacter(rng: Rng): Character {
   const grade = pickWeighted(ROOT_GRADES, (g) => g.weight, rng);
@@ -29,6 +38,7 @@ export function rollCharacter(rng: Rng): Character {
   return {
     root: { gradeId: grade.id, elements },
     rootBone: { tierId: tier.id, weapon },
+    physique: rollPhysique(rng),
   };
 }
 

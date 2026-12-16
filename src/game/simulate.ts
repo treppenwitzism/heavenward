@@ -10,6 +10,7 @@ import type { GameState } from "./types";
 import { inheritanceOf } from "./inheritance";
 import { advanceTravel } from "./travel";
 import { sectAbodeBonus } from "./sects";
+import { rootMultiplier } from "./physique";
 
 export interface SimulationResult {
   state: GameState;
@@ -19,7 +20,7 @@ export interface SimulationResult {
 
 export function cultivationRate(state: GameState): number {
   const { realmIndex, breakthroughs, spirit, root, techniques, effects } = state.player;
-  const rootRate = rootGrade(root.gradeId).cultivationMultiplier;
+  const rootRate = rootGrade(root.gradeId).cultivationMultiplier * rootMultiplier(state.player);
   const techniqueRate = techniqueRateMultiplier(techniques);
   const realmRate = CONFIG.realmRateMultiplier ** realmIndex;
   const foundationRate = foundationRateMultiplier(breakthroughs);

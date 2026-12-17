@@ -7,6 +7,10 @@ import { createRng } from "./rng";
 import { cultivationRate } from "./simulate";
 import { createInitialState } from "./state";
 import type { GameState, PhysiqueState } from "./types";
+import type { ExternalTechniqueDef } from "./definitions/externalTechniques";
+import type { InternalTechniqueDef } from "./definitions/techniques";
+import { externalLearnSpeed, externalPowerContribution } from "./externalTechniques";
+import { techniqueLearnSpeed } from "./techniques";
 
 const fresh = () => createInitialState(0, rollCharacter(createRng(7)));
 const with_ = (s: GameState, physique: PhysiqueState | undefined): GameState => ({
@@ -70,5 +74,36 @@ describe("what a physique does", () => {
     expect(comprehensionRank(25)).toBe("Average");
     expect(comprehensionRank(60)).toBe("Keen");
     expect(comprehensionRank(100)).toBe("Peerless");
+  });
+});
+
+describe("physique in learning and combat", () => {
+  const sword = { tierId: "profound", weapon: "sword" } as const;
+  const build = (physique: PhysiqueState): GameState => {
+    const s = with_(fresh(), physique);
+    return { ...s, player: { ...s.player, rootBone: sword } };
+  };
+  const art = { id: "test_art", weapon: "sword", basePower: 1, element: null } as unknown as ExternalTechniqueDef;
+  const technique = { element: null } as unknown as InternalTechniqueDef;
+
+  it("Azure Dragon Bone multiplies Root Bone learning for aligned arts", () => {
+    const plain = build({ id: "mortal_frame", comprehension: 25 });
+    const dragon = build({ id: "azure_dragon_bone", comprehension: 25 });
+    expect(externalLearnSpeed(dragon.player, art)).toBeCloseTo(externalLearnSpeed(plain.player, art) * 1.25);
+  });
+
+  it("Azure Dragon Bone raises the power bonus of aligned arts", () => {
+    const plain = build({ id: "mortal_frame", comprehensionLearning: 25 } as unknown as PhysiqueState);
+    const dragon = build({ id: "azure_dragon_bone", comprehension: 25 });
+    expect(externalPowerContribution(plain.player, art)).toBeCloseTo(1.12);
+    expect(externalPowerContribution(dragon.player, art)).toBeCloseTo(1 + 0.12 * 1.25);
+  });
+
+  it("Comprehension speeds up learning arts and techniques", () => {
+    const low = build({ id: "mortal_frame", comprehension: 25 });
+    const high = build({ id: "mortal_frame", comprehension: 100 });
+    expect(externalLearnSpeed(high.player, art)).toBeCloseTo(externalLearnSpeed(low.player, art) * 1.15);
+    expect(techniqueLearnSpeed(high.player, technique)).toBeCloseTo(1.15);
+    expect(techniqueLearnSpeed(low.player, technique)).toBeCloseTo(1);
   });
 });

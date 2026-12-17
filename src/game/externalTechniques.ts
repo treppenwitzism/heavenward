@@ -7,6 +7,7 @@ import { ELEMENTS, rootBoneTier } from "./definitions/innate";
 import { REALMS } from "./definitions/realms";
 import type { ExternalTechniqueState, GameState, PlayerState } from "./types";
 import { itemCount, spendItems } from "./inventory";
+import { boneMultiplier, comprehensionLearning } from "./physique";
 
 
 export function emptyExternalState(): ExternalTechniqueState {
@@ -36,7 +37,10 @@ export function artName(player: PlayerState, def: ExternalTechniqueDef): string 
 }
 
 export function externalLearnSpeed(player: PlayerState, def: ExternalTechniqueDef): number {
-  return isAligned(player, def) ? rootBoneTier(player.rootBone.tierId).learningEfficiency : 1;
+  const bone = isAligned(player, def)
+    ? rootBoneTier(player.rootBone.tierId).learningEfficiency * boneMultiplier(player)
+    : 1;
+  return bone * comprehensionLearning(player);
 }
 
 export function externalPowerContribution(
@@ -44,7 +48,7 @@ export function externalPowerContribution(
   def: ExternalTechniqueDef,
 ): number {
   const alignment = isAligned(player, def)
-    ? 1 + rootBoneTier(player.rootBone.tierId).powerBonus
+    ? 1 + rootBoneTier(player.rootBone.tierId).powerBonus * boneMultiplier(player)
     : 1;
 
   let synergy = 1;

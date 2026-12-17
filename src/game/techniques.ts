@@ -5,6 +5,7 @@ import { REALMS } from "./definitions/realms";
 import { techniqueDef, type InternalTechniqueDef } from "./definitions/techniques";
 import { itemCount, spendItems } from "./inventory";
 import type { GameState, PlayerState, SpiritualRoot, TechniqueState } from "./types";
+import { comprehensionLearning } from "./physique";
 
 export function emptyTechniqueState(): TechniqueState {
   return { learned: [], equipped: null, learningId: null, progress: {}, ranks: {} };
@@ -13,6 +14,10 @@ export function emptyTechniqueState(): TechniqueState {
 export function learnSpeed(root: SpiritualRoot, def: InternalTechniqueDef): number {
   if (def.element === null || root.elements.includes(def.element)) return 1;
   return CONFIG.nonInnateLearnFactor;
+}
+
+export function techniqueLearnSpeed(player: PlayerState, def: InternalTechniqueDef): number {
+  return learnSpeed(player.root, def) * comprehensionLearning(player);
 }
 
 export function techniqueRank(techniques: TechniqueState, id: string): number {
@@ -147,7 +152,7 @@ export function advanceTechniques(
   const id = techniques.learningId;
   if (id) {
     const def = techniqueDef(id);
-    const progress = (techniques.progress[id] ?? 0) + elapsedSec * learnSpeed(player.root, def);
+    const progress = (techniques.progress[id] ?? 0) + elapsedSec * techniqueLearnSpeed(player, def);
     if (progress >= def.learnSeconds) {
       const progressLeft = { ...techniques.progress };
       delete progressLeft[id];

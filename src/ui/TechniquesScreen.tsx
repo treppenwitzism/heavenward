@@ -2,7 +2,7 @@ import { CONFIG } from "../game/config";
 import { INTERNAL_TECHNIQUES, techniqueDef } from "../game/definitions/techniques";
 import {
   learnBlockedReason,
-  learnSpeed,
+  techniqueLearnSpeed,
   techniqueQiBonus,
   techniqueRank,
   techniqueRateMultiplier,
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) {
-  const { techniques, root } = state.player;
+  const { techniques } = state.player;
   const equipped = techniques.equipped ? techniqueDef(techniques.equipped) : null;
 
   return (
@@ -42,7 +42,7 @@ export function TechniquesScreen({ state, onLearn, onEquip, onUpgrade }: Props) 
         const progress = techniques.progress[def.id] ?? 0;
         const percent = Math.min(100, (progress / def.learnSeconds) * 100);
         const blocked = learnBlockedReason(state, def);
-        const speed = learnSpeed(root, def);
+        const speed = techniqueLearnSpeed(state.player, def);
         const remaining = formatTime((def.learnSeconds - progress) / speed);
 
         const rank = techniqueRank(techniques, def.id);

@@ -88,6 +88,7 @@ export interface PlayerState {
     places?: PlacesState;
     rest?: { at: string } | null;
     physique?: PhysiqueState;
+    parley?: ParleyState;
 }
 
 export interface MetaState {
@@ -182,4 +183,10 @@ export interface Character {
     root: SpiritualRoot;
     rootBone: RootBone;
     physique?: PhysiqueState;
+}
+
+export interface ParleyState {
+    readyAt: Record<string, number>;
+    notes: Record<string, string>;
+    gifted: string[];
 }

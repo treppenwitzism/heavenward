@@ -94,6 +94,7 @@ export interface BossRaidDef {
   npc?: BossNpc;
   rounds: RaidRound[];
   rewards: { id: string; amount: number }[];
+  noBribe?: boolean; 
 }
 
 const enemy = (

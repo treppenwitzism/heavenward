@@ -33,6 +33,13 @@ import {
   placeActionBlockedReason,
   type PlaceAction,
 } from "../game/placeActions";
+import {
+  bribeBlockedReason,
+  bribeCost,
+  parleyBlockedReason,
+  parleyChance,
+  parleyOf,
+} from "../game/parley";
 
 interface Props {
   state: GameState;
@@ -51,6 +58,8 @@ interface Props {
   onStopRest: () => void;
   onClose: () => void;
   onVisit: (placeId: string, action: PlaceAction) => void;
+  onParley: (bossId: string) => void;
+  onBribe: (bossId: string) => void;
 }
 
 export function LocationPanel({
@@ -70,6 +79,8 @@ export function LocationPanel({
   onStopRest,
   onClose,
   onVisit,
+  onParley,
+  onBribe,
 }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
@@ -86,6 +97,8 @@ export function LocationPanel({
   const posted = raids.unlocked.filter((id) => raids.bounties[id]);
   const rumourBlocked = rumourBlockedReason(state);
   const boardBlocked = boardBlockedReason(state);
+  const parleyBlocked = kind === "boss" ? parleyBlockedReason(state, ref) : null;
+  const bribeBlocked = kind === "boss" ? bribeBlockedReason(state, ref) : null;
 
   return (
     <section className="panel">
@@ -278,10 +291,34 @@ export function LocationPanel({
 
       {here && kind === "boss" && (
         <>
+          {parleyOf(state).notes[ref] && <p>{parleyOf(state).notes[ref]}</p>}
           {raidBlockedReason(state, { kind: "boss", id: ref }) ? (
             <p className="blocked">{raidBlockedReason(state, { kind: "boss", id: ref })}</p>
           ) : (
-            <button onClick={() => onBattle({ kind: "boss", id: ref })}>Challenge</button>
+            <>
+              <button onClick={() => onBattle({ kind: "boss", id: ref })}>Challenge</button>
+
+              <h3>Talk instead</h3>
+              <p>
+                <button
+                  disabled={parleyBlocked !== null}
+                  onClick={() => {
+                    if (window.confirm("If the talks fail, the fight begins at once and you cannot flee. Try anyway?")) {
+                      onParley(ref);
+                    }
+                  }}
+                >
+                  Parley ({Math.round(parleyChance(state, ref) * 100)}% to succeed)
+                </button>{" "}
+                <span className="hp-note">{parleyBlocked ?? "Uses your Comprehension. Failure means a fight."}</span>
+              </p>
+              <p>
+                <button disabled={bribeBlocked !== null} onClick={() => onBribe(ref)}>
+                  Bribe ({bribeCost(ref)} stones)
+                </button>{" "}
+                {bribeBlocked && <span className="hp-note">{bribeBlocked}</span>}
+              </p>
+            </>
           )}
         </>
       )}

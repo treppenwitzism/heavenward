@@ -154,6 +154,8 @@ export default function App() {
                         onRest={game.restAt}
                         onStopRest={game.endRestNow}
                         onVisit={game.visitSite}
+                        onParley={game.parley}
+                        onBribe={game.bribe}
                       />
                     )
                   }

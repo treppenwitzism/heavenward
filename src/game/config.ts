@@ -86,4 +86,13 @@ export const CONFIG = {
     searchArtChance: 0.05,
     offeringStones: 20,             // scaled by realm
     comprehensionLearning: 0.15,    // learning speed bonus at Comprehension 100 (neutral at 25)
+    parleyBase: 0.05,
+    parleyScale: 0.85,              // chance gained per full point of score (score is 0 to 100)
+    parleySpiritWeight: 0.3,        // Spirit counts at this fraction of its value
+    parleyStrengthPenalty: 0.25,    // chance lost when the boss is twice your power (scales up to that)
+    parleyMinChance: 0.05,
+    parleyMaxChance: 0.9,
+    parleyGiftStones: 30,           // first successful parley with each boss, scaled by the boss's realm
+    parleyCooldownSeconds: 3600,    // per boss, after any parley or bribe
+    bribeStones: 60,                // scaled by the boss's realm
 } as const;

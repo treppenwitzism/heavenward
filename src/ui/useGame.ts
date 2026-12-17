@@ -46,6 +46,7 @@ import { PLACES } from "../game/definitions/places";
 import { ABODE_SPOT, SPOTS } from "../game/definitions/map";
 import { discoverPlace } from "../game/places";
 import { createRng } from "../game/rng";
+import { attemptBribe, attemptParley } from "../game/parley";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -402,6 +403,16 @@ export function useGame() {
         [applyAction],
     );
 
+    const parley = useCallback(
+        (bossId: string) =>
+            applyAction((s) => attemptParley(s, bossId, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+    const bribe = useCallback(
+        (bossId: string) => applyAction((s) => attemptBribe(s, bossId)),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -454,5 +465,7 @@ export function useGame() {
         devRevealAll,
         devTeleport,
         devRerollPhysique,
+        parley,
+        bribe,
     };
 }

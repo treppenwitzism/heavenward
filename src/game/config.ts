@@ -100,4 +100,6 @@ export const CONFIG = {
     studySpread: 60,                // the roll swings your Comprehension by up to ±30
     studyGoodAt: 35,                // total needed to learn the path names
     studyExcellentAt: 75,           // total needed to learn the rewards as well
+    notorietyLockout: 50,
+    notorietyGain: { righteous: 60, neutral: 50, demonic: 0 },
 } as const;

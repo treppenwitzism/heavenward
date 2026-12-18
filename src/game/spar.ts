@@ -7,7 +7,7 @@ import { SECT_RANKS, sectDef } from "./definitions/sects";
 import type { ItemAmount } from "./inventory";
 import { realmPower } from "./power";
 import type { Rng } from "./rng";
-import { memberRank } from "./sects";
+import { memberRank, sectLockedReason } from "./sects";
 import type { GameState, SparState } from "./types";
 
 export interface SparTarget {
@@ -54,6 +54,8 @@ export function sparFight(target: SparTarget): { title: string; rounds: RaidRoun
 }
 
 export function sparBlockedReason(state: GameState, sectId: string, rank: number): string | null {
+    const locked = sectLockedReason(state, sectId);
+    if (locked) return locked;
     if (!state.player.sects.known.includes(sectId)) return "You haven't discovered this sect.";
     if (rank < 0 || rank >= SECT_RANKS.length) return "No such opponent.";
 

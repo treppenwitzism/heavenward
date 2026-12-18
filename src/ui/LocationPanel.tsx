@@ -21,6 +21,8 @@ import {
   sectAbodeBonus,
   tradeBlockedReason,
   tradePrice,
+  eliminateBlockedReason,
+  isEliminated
 } from "../game/sects";
 import { sparBlockedReason, sparWins } from "../game/spar";
 import { isAt, positionOf } from "../game/travel";
@@ -61,6 +63,7 @@ interface Props {
   onParley: (bossId: string) => void;
   onBribe: (bossId: string) => void;
   onStudy: (realmId: string) => void;
+  onDevEliminate: (sectId: string) => void;
 }
 
 export function LocationPanel({
@@ -83,6 +86,7 @@ export function LocationPanel({
   onParley,
   onBribe,
   onStudy,
+  onDevEliminate,
 }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
@@ -101,6 +105,26 @@ export function LocationPanel({
   const boardBlocked = boardBlockedReason(state);
   const parleyBlocked = kind === "boss" ? parleyBlockedReason(state, ref) : null;
   const bribeBlocked = kind === "boss" ? bribeBlockedReason(state, ref) : null;
+
+  if (kind === "sect" && isEliminated(state, ref)) {
+    return (
+      <section className="panel">
+        <h2>{location.name}</h2>
+        <p>{regionName(location.region)}</p>
+        <p>PLACEHOLDER: You destroyed this sect. Only ruins remain, and nothing here is of use to you.</p>
+        {state.player.sects.ruins?.[ref] && <p className="hp-note">{state.player.sects.ruins[ref]}</p>}
+        {!here && (
+          <p className="blocked">
+            {otherRegion ? "You are in another region." : "You are not here. Click the location on the map to walk there."}
+          </p>
+        )}
+        <p>
+          <button onClick={onClose}>Close</button>
+        </p>
+      </section>
+    );
+  }
+
   const study = kind === "realm" ? studyStatus(state, ref) : null;
   const studyBlocked = kind === "realm" ? studyBlockedReason(state, ref) : null;
   const known = study?.phase === "done" ? study.tier : -1;
@@ -209,6 +233,26 @@ export function LocationPanel({
             );
           })}
         </>
+      )}
+
+      {import.meta.env.DEV && here && kind === "sect" && !member && (
+        <p>
+          <button
+            className="dev"
+            disabled={eliminateBlockedReason(state, ref) !== null}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Destroy ${location.name}?\n\nThis is irreversible. The sect is gone for good, righteous sects will turn against you, and you will be known for it.`,
+                )
+              ) {
+                onDevEliminate(ref);
+              }
+            }}
+          >
+            Eliminate (dev)
+          </button>
+        </p>
       )}
 
       {here && kind === "village" && (

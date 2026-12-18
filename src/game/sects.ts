@@ -8,6 +8,7 @@ import type { GameState, SectMembership, SectsState, SectTask } from "./types";
 import { SPIRIT_HERB, SPIRIT_STONE } from "./definitions/items";
 import { SECT_RANKS, SECTS, sectDef, type SectDef, type SectShopEntry } from "./definitions/sects";
 import { sparWins } from "./spar";
+import { externalTechniqueDef } from "./definitions/externalTechniques";
 
 export function emptySectsState(): SectsState {
   return { known: SECTS.filter((s) => s.startsKnown).map((s) => s.id), membership: null };
@@ -74,6 +75,8 @@ export function tradePrice(entry: SectShopEntry): number {
 
 export function tradeBlockedReason(state: GameState, sectId: string, index: number): string | null {
   if (!state.player.sects.known.includes(sectId)) return "You haven't discovered this sect.";
+  const locked = sectLockedReason(state, sectId);
+  if (locked) return locked;
   if (state.player.sects.membership?.sectId === sectId) return "Use the sect shop.";
   const entry = sectDef(sectId).shop[index];
   if (!entry) return "Unknown item.";
@@ -123,19 +126,109 @@ export function discoverSects(state: GameState, ids: string[]): GameState {
   return { ...state, player: { ...state.player, sects: { ...state.player.sects, known } } };
 }
 
+// ---- Eliminating sects ----
+export const isEliminated = (state: GameState, sectId: string): boolean =>
+  (state.player.sects.eliminated ?? []).includes(sectId);
+
+export const notorietyOf = (state: GameState): number => state.player.sects.notoriety ?? 0;
+
+export const isNotorious = (state: GameState): boolean => notorietyOf(state) >= CONFIG.notorietyLockout;
+
+export function sectLockedReason(state: GameState, sectId: string): string | null {
+  if (isEliminated(state, sectId)) return "This sect has been destroyed.";
+  if (sectDef(sectId).alignment === "righteous" && isNotorious(state)) {
+    return "Your deeds are known. They will have nothing to do with you.";
+  }
+  return null;
+}
+
+export function eliminateBlockedReason(state: GameState, sectId: string): string | null {
+  if (!state.player.sects.known.includes(sectId)) return "You haven't discovered this sect.";
+  if (isEliminated(state, sectId)) return "This sect has been destroyed.";
+  if (state.player.sects.membership?.sectId === sectId) return "You cannot destroy your own sect. Leave first.";
+  if (state.player.battle) return "Not during a fight.";
+  return null;
+}
+
+function learnArt(state: GameState, art: string): GameState {
+  const { external } = state.player;
+  if (external.learned.includes(art)) return state;
+  const hasSlot = external.equipped.length < CONFIG.externalTechniqueSlots;
+  return {
+    ...state,
+    player: {
+      ...state.player,
+      external: {
+        ...external,
+        learned: [...external.learned, art],
+        equipped: hasSlot ? [...external.equipped, art] : external.equipped,
+      },
+    },
+  };
+}
+
+export function eliminateSect(
+  state: GameState,
+  sectId: string,
+): { state: GameState; note: string } | null {
+  if (eliminateBlockedReason(state, sectId) !== null) return null;
+  const def = sectDef(sectId);
+
+  let next = addItems(state, def.treasury.items);
+  const artNames: string[] = [];
+  for (const art of def.treasury.arts ?? []) {
+    if (!next.player.external.learned.includes(art)) {
+      next = learnArt(next, art);
+      artNames.push(externalTechniqueDef(art).name);
+    }
+  }
+
+  const stones = def.treasury.items
+    .filter((i) => i.id === SPIRIT_STONE)
+    .reduce((sum, i) => sum + i.amount, 0);
+  const others = def.treasury.items.filter((i) => i.id !== SPIRIT_STONE).length;
+  const parts = [`${stones} spirit stones`];
+  if (others > 0) parts.push(`${others} kinds of treasure`);
+  if (artNames.length > 0) parts.push(artNames.join(", "));
+  const note = `You emptied the treasury: ${parts.join(", ")}.`;
+
+  const { sects } = next.player;
+  next = {
+    ...next,
+    player: {
+      ...next.player,
+      sects: {
+        ...sects,
+        eliminated: [...(sects.eliminated ?? []), sectId],
+        notoriety: (sects.notoriety ?? 0) + CONFIG.notorietyGain[def.alignment],
+        ruins: { ...sects.ruins, [sectId]: note },
+      },
+    },
+  };
+
+  let full = note;
+  const member = next.player.sects.membership;
+  if (member && sectDef(member.sectId).alignment === "righteous" && isNotorious(next)) {
+    next = leaveSect(next) ?? next;
+    full += ` ${sectDef(member.sectId).name} hears of it and expels you.`;
+  }
+  return { state: next, note: full };
+}
+
 // ---- Joining and leaving ----
 export function unmetRequirements(state: GameState, sect: SectDef): string[] {
   const { minRealmId, element, weapon } = sect.requirements;
   const { realmIndex, elementalMastery, rootBone } = state.player;
+  const waived = sect.alignment === "demonic" && isNotorious(state);
   const unmet: string[] = [];
   if (minRealmId) {
     const needed = REALMS.findIndex((r) => r.id === minRealmId);
     if (realmIndex < needed) unmet.push(`Reach ${REALMS[needed].name}`);
   }
-  if (element && elementalMastery[element.id] < element.mastery) {
+  if (!waived && element && elementalMastery[element.id] < element.mastery) {
     unmet.push(`${ELEMENTS[element.id].name} mastery ${element.mastery}`);
   }
-  if (weapon && rootBone.weapon !== weapon) {
+  if (!waived && weapon && rootBone.weapon !== weapon) {
     unmet.push(`Root Bone weapon: ${weapon[0].toUpperCase()}${weapon.slice(1)}`);
   }
   return unmet;
@@ -143,6 +236,8 @@ export function unmetRequirements(state: GameState, sect: SectDef): string[] {
 
 export function joinBlockedReason(state: GameState, sectId: string): string | null {
   if (!state.player.sects.known.includes(sectId)) return "You haven't discovered this sect.";
+  const locked = sectLockedReason(state, sectId);
+  if (locked) return locked;
   if (state.player.sects.membership) return "Leave your current sect first.";
   const unmet = unmetRequirements(state, sectDef(sectId));
   return unmet.length > 0 ? `Requires: ${unmet.join(", ")}` : null;

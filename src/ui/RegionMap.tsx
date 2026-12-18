@@ -115,7 +115,8 @@ export function RegionMap({
       >
         {locations.map((loc) => {
           const at = placed[loc.id] ?? loc;
-          const glyph = glyphs[`../assets/icons/map/${GLYPH_FILE[loc.kind] ?? loc.kind}.png`];
+          const glyph = glyphs[`../assets/icons/map/${loc.ruined ? "ruin" : (GLYPH_FILE[loc.kind] ?? loc.kind)}.png`];
+          <span className="map-glyph-text">{loc.ruined ? "U" : LETTER[loc.kind]}</span>
           return (
             <button
               key={loc.id}

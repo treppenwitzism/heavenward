@@ -1,4 +1,7 @@
 import type { ElementId, WeaponId } from "./innate";
+import type { ItemAmount } from "../inventory";
+
+export type SectAlignment = "righteous" | "neutral" | "demonic";
 
 export interface RegionDef {
   id: string;
@@ -64,6 +67,8 @@ export interface SectDef {
   realmIndex: number;
   elderArts?: string[];
   scale: number;
+  alignment: SectAlignment;
+  treasury: { items: ItemAmount[]; arts?: string[] };
 }
 
 const commonShop: SectShopEntry[] = [
@@ -85,6 +90,9 @@ export const SECTS: readonly SectDef[] = [
     requirements: {},
     bossTasks: ["crimson_ridge_chief"],
     shop: [...commonShop, { itemId: "essence_water", amount: 2, cost: 120, minRank: 1 }],
+    alignment: "righteous",
+    treasury: { items: [{ id: "spirit_stone", amount: 1500 }, { id: "qi_pill", amount: 10 }, { id: "essence_water", amount: 6 }] },
+
   },
   {
     id: "iron_mountain_lodge",
@@ -97,6 +105,9 @@ export const SECTS: readonly SectDef[] = [
     requirements: {},
     bossTasks: ["black_pine_gang"],
     shop: [...commonShop, { itemId: "essence_earth", amount: 2, cost: 120, minRank: 1 }],
+    alignment: "neutral",
+    treasury: { items: [{ id: "spirit_stone", amount: 1500 }, { id: "essence_earth", amount: 6 }, { id: "iron_monk_robe", amount: 1 }] },
+
   },
   {
     id: "verdant_spring_hall",
@@ -109,6 +120,9 @@ export const SECTS: readonly SectDef[] = [
     requirements: {},
     bossTasks: [],
     shop: [...commonShop, { itemId: "essence_wood", amount: 2, cost: 120, minRank: 1 }],
+    alignment: "righteous",
+    treasury: { items: [{ id: "spirit_stone", amount: 800 }, { id: "spirit_herb", amount: 60 }, { id: "mending_pill", amount: 10 }, { id: "essence_wood", amount: 4 }] },
+
   },
   {
     id: "crimson_flame_sect",
@@ -130,6 +144,9 @@ export const SECTS: readonly SectDef[] = [
     },
     bossTasks: [],
     shop: [...commonShop, { itemId: "essence_fire", amount: 2, cost: 120, minRank: 1 }],
+    alignment: "demonic",
+    treasury: { items: [{ id: "spirit_stone", amount: 3000 }, { id: "essence_fire", amount: 8 }, { id: "qi_pill", amount: 15 }] },
+
   },
   {
     id: "silent_blade_temple",
@@ -151,6 +168,12 @@ export const SECTS: readonly SectDef[] = [
     },
     bossTasks: [],
     shop: [...commonShop, { itemId: "essence_metal", amount: 2, cost: 120, minRank: 1 }],
+    alignment: "neutral",
+    treasury: {
+      items: [{ id: "spirit_stone", amount: 1200 }, { id: "essence_metal", amount: 6 }, { id: "saint_resting_blade", amount: 1 }],
+      arts: ["saint_sword_echo"],
+    },
+
   },
   {
     id: "frostpeak_order",
@@ -172,6 +195,8 @@ export const SECTS: readonly SectDef[] = [
     },
     bossTasks: ["hollow_moon_sect"],
     shop: [...commonShop, { itemId: "essence_water", amount: 2, cost: 100, minRank: 1 }],
+    alignment: "righteous",
+    treasury: { items: [{ id: "spirit_stone", amount: 6000 }, { id: "essence_water", amount: 10 }, { id: "spirit_silk_robe", amount: 1 }, { id: "qi_pill", amount: 20 }] },
   },
 ];
 

@@ -14,6 +14,7 @@ import { inheritanceOf } from "./inheritance";
 import type { GameState } from "./types";
 import { PLACES, placeDef, type PlaceKind } from "./definitions/places";
 import { isPlaceKnown } from "./places";
+import { isEliminated } from "./sects";
 
 export interface MapLocation {
   id: string;     // "<kind>:<ref>"
@@ -24,6 +25,7 @@ export interface MapLocation {
   name: string;
   x: number;
   y: number;
+  ruined?: boolean;
 }
 
 const PLACE_TONE: Record<PlaceKind, MarkerTone> = {
@@ -91,5 +93,12 @@ export function visibleLocations(state: GameState, regionId: string): MapLocatio
     name: "Your Abode",
     ...(SPOTS[abodeId] ?? ABODE_SPOT),
   };
-  return [abode, ...placed.filter((l) => isVisible(state, l))];
+  return [
+    abode,
+    ...placed
+      .filter((l) => isVisible(state, l))
+      .map((l): MapLocation =>
+        l.kind === "sect" && isEliminated(state, l.ref) ? { ...l, tone: "unknown", ruined: true } : l,
+      ),
+  ];
 }

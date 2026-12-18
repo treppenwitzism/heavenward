@@ -131,6 +131,9 @@ export interface SectsState {
     membership: SectMembership | null;
     spar?: SparState;
     abodeSectId?: string | null;
+    eliminated?: string[];
+    notoriety?: number;
+    ruins?: Record<string, string>;
 }
 
 export interface ExplorationState {

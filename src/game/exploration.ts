@@ -7,7 +7,7 @@ import { BOSS_RAIDS, RAID_TIERS, bossRaidDef, type BossNpc, type BossRaidDef, ty
 import { startBattle } from "./combat";
 import { unlockRaid } from "./raids";
 import { regionName, sectDef, type SectDef, type SectEnvoy } from "./definitions/sects";
-import { discoverSects, undiscoveredSects } from "./sects";
+import { discoverSects, undiscoveredSects, sectLockedReason } from "./sects";
 import { discoverableRealms, discoverRealm } from "./inheritance";
 import { discoverPlace, hiddenPlaces } from "./places";
 
@@ -123,7 +123,7 @@ export function explore(state: GameState, now: number, nextSeed: number): Explor
         };
     }
 
-    const invitable = undiscoveredSects(state).filter((s) => s.envoy);
+    const invitable = undiscoveredSects(state).filter((s) => s.envoy && !sectLockedReason(state, s.id));
     if (invitable.length > 0 && rng() < CONFIG.sectInviteChance) {
         const sect = invitable[Math.floor(rng() * invitable.length)];
         const next = settle(state);

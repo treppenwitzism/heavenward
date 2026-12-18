@@ -30,7 +30,8 @@ import {
     refreshSectTasks,
     tradeWithSect,
     makeSectAbode,
-    leaveSectAbode
+    leaveSectAbode,
+    eliminateSect
 } from "../game/sects";
 import { battleAction, dismissBattle, startBattle, type BattleAction } from "../game/combat";
 import { startUpgradeExternal } from "../game/externalTechniques";
@@ -420,6 +421,11 @@ export function useGame() {
         [applyAction],
     );
 
+    const devEliminate = useCallback(
+        (sectId: string) => applyAction((s) => eliminateSect(s, sectId)?.state ?? null),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -475,5 +481,6 @@ export function useGame() {
         parley,
         bribe,
         study,
+        devEliminate,
     };
 }

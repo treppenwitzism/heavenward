@@ -144,6 +144,7 @@ export interface InheritanceState {
     found: string[];
     cleared: string[];
     bonuses: { qiRate: number; qinggong: number };
+    studies?: Record<string, StudyRecord>;
 }
 
 export interface MapPosition {
@@ -189,4 +190,9 @@ export interface ParleyState {
     readyAt: Record<string, number>;
     notes: Record<string, string>;
     gifted: string[];
+}
+
+export interface StudyRecord {
+    readyAt: number;
+    tier: 0 | 1 | 2;
 }

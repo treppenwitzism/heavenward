@@ -95,4 +95,9 @@ export const CONFIG = {
     parleyGiftStones: 30,           // first successful parley with each boss, scaled by the boss's realm
     parleyCooldownSeconds: 3600,    // per boss, after any parley or bribe
     bribeStones: 60,                // scaled by the boss's realm
+    studyStones: 50,
+    studyMinutes: 30,
+    studySpread: 60,                // the roll swings your Comprehension by up to ±30
+    studyGoodAt: 35,                // total needed to learn the path names
+    studyExcellentAt: 75,           // total needed to learn the rewards as well
 } as const;

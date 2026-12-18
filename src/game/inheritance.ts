@@ -7,7 +7,13 @@ import {
   type InheritancePath,
 } from "./definitions/inheritance";
 import { REALMS } from "./definitions/realms";
-import type { GameState, InheritanceState, PlayerState } from "./types";
+import type { GameState, InheritanceState, PlayerState, StudyRecord } from "./types";
+import { SPIRIT_STONE } from "./definitions/items";
+import { itemCount, spendItems } from "./inventory";
+import { comprehensionOf } from "./physique";
+import { powerLevel } from "./power";
+import { createRng } from "./rng";
+import { isAt } from "./travel";
 
 export const emptyInheritance = (): InheritanceState => ({
   found: [],
@@ -88,11 +94,74 @@ export function grantLegacy(
         ...state.player,
         external,
         inheritance: {
-          found: inheritance.found,
+          ...inheritance,
           cleared: [...inheritance.cleared, realm.id],
           bonuses: { qiRate, qinggong },
         },
       },
     },
   };
+}
+
+export type StudyStatus =
+  | { phase: "none" }
+  | { phase: "studying"; secondsLeft: number }
+  | { phase: "done"; tier: StudyRecord["tier"] };
+
+export function studyStatus(state: GameState, id: string): StudyStatus {
+  const record = inheritanceOf(state.player).studies?.[id];
+  if (!record) return { phase: "none" };
+  const left = record.readyAt - state.meta.lastSimulatedAt;
+  if (left > 0) return { phase: "studying", secondsLeft: Math.ceil(left / 1000) };
+  return { phase: "done", tier: record.tier };
+}
+
+export function studyBlockedReason(state: GameState, id: string): string | null {
+  const blocked = realmBlockedReason(state, id);
+  if (blocked) return blocked;
+  if (state.player.battle) return "Not during a fight.";
+  if (!isAt(state.player, `realm:${id}`)) return "You are not here.";
+  if (studyStatus(state, id).phase !== "none") return "You have already studied this entrance.";
+  if (itemCount(state, SPIRIT_STONE) < CONFIG.studyStones) {
+    return `Studying costs ${CONFIG.studyStones} spirit stones.`;
+  }
+  return null;
+}
+
+export function attemptStudy(state: GameState, id: string, seed: number): GameState | null {
+  if (studyBlockedReason(state, id) !== null) return null;
+  const paid = spendItems(state, [{ id: SPIRIT_STONE, amount: CONFIG.studyStones }]);
+  if (!paid) return null;
+
+  const total = comprehensionOf(state.player) + (createRng(seed)() - 0.5) * CONFIG.studySpread;
+  const tier: StudyRecord["tier"] =
+    total >= CONFIG.studyExcellentAt ? 2 : total >= CONFIG.studyGoodAt ? 1 : 0;
+
+  const inheritance = inheritanceOf(paid.player);
+  return {
+    ...paid,
+    player: {
+      ...paid.player,
+      inheritance: {
+        ...inheritance,
+        studies: {
+          ...inheritance.studies,
+          [id]: { readyAt: state.meta.lastSimulatedAt + CONFIG.studyMinutes * 60_000, tier },
+        },
+      },
+    },
+  };
+}
+
+export function studyHint(state: GameState, id: string): string {
+  const def = inheritanceDef(id);
+  const hardest = Math.max(
+    ...def.trial.map((r) => r.enemy.power),
+    ...def.paths.flatMap((p) => p.rounds.map((r) => r.enemy.power)),
+  );
+  const ratio = hardest / Math.max(1, powerLevel(state).total);
+  if (ratio < 0.6) return "Whatever waits inside feels well within your reach.";
+  if (ratio < 1) return "Whatever waits inside feels like it will test you.";
+  if (ratio < 1.5) return "Whatever waits inside feels dangerous. You would be wise to be strong.";
+  return "Whatever waits inside feels far beyond you.";
 }

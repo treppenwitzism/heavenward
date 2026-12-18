@@ -156,6 +156,7 @@ export default function App() {
                         onVisit={game.visitSite}
                         onParley={game.parley}
                         onBribe={game.bribe}
+                        onStudy={game.study}
                       />
                     )
                   }

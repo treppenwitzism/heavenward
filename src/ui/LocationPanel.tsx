@@ -5,7 +5,7 @@ import { VILLAGE_GOODS, placeDef } from "../game/definitions/places";
 import { bossRaidDef } from "../game/definitions/raids";
 import { SECT_RANKS, regionName, sectDef } from "../game/definitions/sects";
 import { itemCount } from "../game/inventory";
-import { realmBlockedReason } from "../game/inheritance";
+import { realmBlockedReason, studyBlockedReason, studyHint, studyStatus } from "../game/inheritance";
 import type { MapLocation } from "../game/map";
 import {
   boardBlockedReason,
@@ -60,6 +60,7 @@ interface Props {
   onVisit: (placeId: string, action: PlaceAction) => void;
   onParley: (bossId: string) => void;
   onBribe: (bossId: string) => void;
+  onStudy: (realmId: string) => void;
 }
 
 export function LocationPanel({
@@ -81,6 +82,7 @@ export function LocationPanel({
   onVisit,
   onParley,
   onBribe,
+  onStudy,
 }: Props) {
   const { kind, ref } = location;
   const member = state.player.sects.membership?.sectId === ref;
@@ -99,6 +101,9 @@ export function LocationPanel({
   const boardBlocked = boardBlockedReason(state);
   const parleyBlocked = kind === "boss" ? parleyBlockedReason(state, ref) : null;
   const bribeBlocked = kind === "boss" ? bribeBlockedReason(state, ref) : null;
+  const study = kind === "realm" ? studyStatus(state, ref) : null;
+  const studyBlocked = kind === "realm" ? studyBlockedReason(state, ref) : null;
+  const known = study?.phase === "done" ? study.tier : -1;
 
   return (
     <section className="panel">
@@ -329,13 +334,33 @@ export function LocationPanel({
             <p className="blocked">{realmBlockedReason(state, ref)}</p>
           ) : (
             <>
+              <h3>Study the entrance</h3>
+              {study?.phase === "studying" && (
+                <p>You are studying the entrance… {study.secondsLeft}s left.</p>
+              )}
+              {study?.phase === "done" && <p>{studyHint(state, ref)}</p>}
+              {study?.phase === "done" && study.tier === 0 && (
+                <p className="hp-note">The markings blur together. You learn little else.</p>
+              )}
+              {study?.phase === "none" && (
+                <p>
+                  <button disabled={studyBlocked !== null} onClick={() => onStudy(ref)}>
+                    Study ({CONFIG.studyStones} stones, {CONFIG.studyMinutes} min)
+                  </button>{" "}
+                  <span className="hp-note">
+                    {studyBlocked ?? "One try only. Your Comprehension decides how much you learn."}
+                  </span>
+                </p>
+              )}
+
+              <h3>Enter</h3>
               <p>Choose one trial. You cannot flee, and the path you leave is lost for good.</p>
-              {inheritanceDef(ref).paths.map((path) => (
+              {inheritanceDef(ref).paths.map((path, i) => (
                 <p key={path.id}>
                   <button onClick={() => onBattle({ kind: "realm", id: ref, path: path.id })}>
-                    {path.label}
+                    {known >= 1 ? path.label : `An unknown path (${i + 1})`}
                   </button>{" "}
-                  {path.text}
+                  {known >= 2 && path.text}
                 </p>
               ))}
             </>

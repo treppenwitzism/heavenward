@@ -47,6 +47,7 @@ import { ABODE_SPOT, SPOTS } from "../game/definitions/map";
 import { discoverPlace } from "../game/places";
 import { createRng } from "../game/rng";
 import { attemptBribe, attemptParley } from "../game/parley";
+import { attemptStudy } from "../game/inheritance";
 
 const TICK_MS = 250;
 const AUTOSAVE_MS = 10_000;
@@ -413,6 +414,12 @@ export function useGame() {
         [applyAction],
     );
 
+    const study = useCallback(
+        (id: string) =>
+            applyAction((s) => attemptStudy(s, id, Math.floor(Math.random() * 2 ** 31))),
+        [applyAction],
+    );
+
     return {
         state,
         offlineSummary,
@@ -467,5 +474,6 @@ export function useGame() {
         devRerollPhysique,
         parley,
         bribe,
+        study,
     };
 }

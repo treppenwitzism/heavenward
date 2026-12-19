@@ -102,4 +102,6 @@ export const CONFIG = {
     studyExcellentAt: 75,           // total needed to learn the rewards as well
     notorietyLockout: 50,
     notorietyGain: { righteous: 60, neutral: 50, demonic: 0 },
+    eliminateMasterRatio: 3,
+    eliminateRecovery: 0.15,
 } as const;

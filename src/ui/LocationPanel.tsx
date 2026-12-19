@@ -42,6 +42,7 @@ import {
   parleyChance,
   parleyOf,
 } from "../game/parley";
+import { eliminationRounds } from "../game/eliminate";
 
 interface Props {
   state: GameState;
@@ -235,24 +236,42 @@ export function LocationPanel({
         </>
       )}
 
-      {import.meta.env.DEV && here && kind === "sect" && !member && (
-        <p>
+      {here && kind === "sect" && !member && (
+        <>
+          <h3>Eliminate</h3>
+          <p className="hp-note">
+            {eliminationRounds(ref).length} battles in a row: disciples, an elder and the master. You cannot flee.
+            This cannot be undone.
+          </p>
           <button
-            className="dev"
             disabled={eliminateBlockedReason(state, ref) !== null}
             onClick={() => {
               if (
                 window.confirm(
-                  `Destroy ${location.name}?\n\nThis is irreversible. The sect is gone for good, righteous sects will turn against you, and you will be known for it.`,
+                  `Destroy ${location.name}?\n\nThis is irreversible. If you win, the sect is gone for good, righteous sects will turn against you, and you will be known for it. If you lose, you are badly hurt.`,
                 )
               ) {
-                onDevEliminate(ref);
+                onBattle({ kind: "eliminate", sectId: ref });
               }
             }}
           >
-            Eliminate (dev)
-          </button>
-        </p>
+            Eliminate
+          </button>{" "}
+          {eliminateBlockedReason(state, ref) && (
+            <span className="hp-note">{eliminateBlockedReason(state, ref)}</span>
+          )}
+          {import.meta.env.DEV && (
+            <p>
+              <button
+                className="dev"
+                disabled={eliminateBlockedReason(state, ref) !== null}
+                onClick={() => onDevEliminate(ref)}
+              >
+                Eliminate instantly (dev)
+              </button>
+            </p>
+          )}
+        </>
       )}
 
       {here && kind === "village" && (

@@ -9,12 +9,12 @@ import { addInjury } from "./effects";
 import { addItems, itemCount, spendItems, type ItemAmount } from "./inventory";
 import { playerCombatant, raidBlockedReason, resolveRaid, rollDrops, type RaidTarget } from "./raids";
 import { createRng, type Rng } from "./rng";
-import { recordSectProgress, discoverSects, undiscoveredSects } from "./sects";
+import { recordSectProgress, discoverSects, undiscoveredSects, eliminateSect } from "./sects";
 import type { GameState, RaidState } from "./types";
 import { enemyQinggong, fleeChance, playerActsFirst, playerQinggong } from "./qinggong";
 import { battleQiPool, battleQiRegen } from "./battleQi";
 import { externalPowerContribution, artName, artQiCost, artTier, upgradesOf } from "./externalTechniques";
-import { REGIONS, SECTS } from "./definitions/sects";
+import { REGIONS, SECTS, sectDef } from "./definitions/sects";
 import { grantLegacy, realmPath } from "./inheritance";
 import { settleSpar, sparLoot } from "./spar";
 
@@ -289,6 +289,7 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
   const { boss, tier } = resolveRaid(state, b.target);
   const realmTarget = b.target.kind === "realm" ? b.target : null;
   const sparTarget = b.target.kind === "spar" ? b.target : null;
+  const eliminateTarget = b.target.kind === "eliminate" ? b.target : null;
   let note: string | null = null;
   let realmEnding: string | null = null;
   const rng = createRng(b.seed ^ 0x5bd1e995);
@@ -324,6 +325,18 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
     next = settled.state;
     if (settled.note) note = settled.note;
   }
+  if (outcome === "victory" && eliminateTarget) {
+    const looted = eliminateSect(
+      { ...next, player: { ...next.player, battle: null } },
+      eliminateTarget.sectId,
+    );
+    if (looted) {
+      next = looted.state;
+      rewards = sectDef(eliminateTarget.sectId).treasury.items;
+      realmEnding = "PLACEHOLDER: The last defender falls. The sect's halls fall silent.";
+      note = looted.note;
+    }
+  }
   if (outcome === "victory" && realmTarget) {
     const { realm, path } = realmPath(realmTarget);
     const granted = grantLegacy(next, realm, path);
@@ -332,14 +345,14 @@ function finish(state: GameState, b: BattleState, outcome: BattleOutcome): GameS
     if (granted.lines.length > 0) note = granted.lines.join(" ");
   }
   const raids: RaidState = { ...next.player.raids };
-  if (outcome !== "fled" && !isAmbush(b.target) && b.target.kind !== "realm" && b.target.kind !== "spar") raids.offerSeed = b.nextOfferSeed | 0;
+  if (outcome !== "fled" && !isAmbush(b.target) && b.target.kind !== "realm" && b.target.kind !== "spar" && b.target.kind !== "eliminate") raids.offerSeed = b.nextOfferSeed | 0;
   if (boss && outcome === "victory") {
     raids.unlocked = raids.unlocked.filter((id) => id !== boss.id);
     raids.cleared = [...raids.cleared, boss.id];
     raids.bounties = Object.fromEntries(Object.entries(raids.bounties).filter(([id]) => id !== boss.id));
   }
   next = { ...next, player: { ...next.player, raids } };
-  if (outcome === "victory" && !boss && !sparTarget) next = recordSectProgress(next, "hunt");
+  if (outcome === "victory" && !boss && !sparTarget && !eliminateTarget) next = recordSectProgress(next, "hunt");
 
   b.summary = {
     rewards,

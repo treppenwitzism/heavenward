@@ -24,12 +24,16 @@ import type { GameState, RaidState } from "./types";
 import { inheritanceDef } from "./definitions/inheritance";
 import { realmBlockedReason } from "./inheritance";
 import { sparBlockedReason, sparFight } from "./spar";
+import { eliminationRounds } from "./eliminate";
+import { sectDef } from "./definitions/sects";
+import { eliminateBlockedReason } from "./sects";
 
 export type RaidTarget =
   | { kind: "generated"; tier: RaidTier; seed?: number }
   | { kind: "boss"; id: string }
   | { kind: "realm"; id: string; path: string }
-  | { kind: "spar"; sectId: string; rank: number; seed: number };
+  | { kind: "spar"; sectId: string; rank: number; seed: number }
+  | { kind: "eliminate"; sectId: string };
 
 export interface RaidReport {
   title: string;
@@ -102,6 +106,7 @@ export function rollDrops(state: GameState, tier: TierDef, foe: RaidEnemy, rng: 
 export function raidBlockedReason(state: GameState, target: RaidTarget): string | null {
   if (target.kind === "realm") return realmBlockedReason(state, target.id);
   if (target.kind === "spar") return sparBlockedReason(state, target.sectId, target.rank);
+  if (target.kind === "eliminate") return eliminateBlockedReason(state, target.sectId);
   if (target.kind === "generated") return null;
   const boss = bossRaidDef(target.id);
   const { raids, realmIndex } = state.player;
@@ -227,6 +232,15 @@ export function resolveRaid(state: GameState, target: RaidTarget): ResolvedRaid 
   if (target.kind === "spar") {
     const { title, rounds } = sparFight(target);
     return { title, kind: "solo", rounds, boss: null, tier: null };
+  }
+  if (target.kind === "eliminate") {
+    return {
+      title: `Eliminate: ${sectDef(target.sectId).name}`,
+      kind: "sect",
+      rounds: eliminationRounds(target.sectId),
+      boss: null,
+      tier: null,
+    };
   }
   if (target.kind === "realm") {
     const realm = inheritanceDef(target.id);

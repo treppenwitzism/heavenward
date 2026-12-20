@@ -75,9 +75,9 @@ Rules of thumb:
 
 ### Priority 2: location sprites (transparent)
 
-- [ ] `src/assets/map/loc_sect_hall.png`, 48x40
+- [x] `src/assets/map/loc_sect_hall.png`, 48x40 (In a fork)
 - [ ] `src/assets/map/loc_sect_grand.png`, 48x40
-- [ ] `src/assets/map/loc_village.png`, 48x32
+- [x] `src/assets/map/loc_village.png`, 48x32 (In a fork)
 - [ ] `src/assets/map/loc_cave.png`, 32x32
 - [ ] `src/assets/map/loc_ruin.png`, 32x32
 - [ ] `src/assets/map/loc_camp.png`, 48x32
